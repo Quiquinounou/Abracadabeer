@@ -195,8 +195,9 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => x < a ? a : x > 
 // style « Zelda » : lumière en aplats doux + liseré lumineux sur les bords, appliqué à tous les matériaux standard
 { const C = THREE.ShaderChunk; const a = 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );';
   if (C.lights_physical_pars_fragment.includes(a)) C.lights_physical_pars_fragment = C.lights_physical_pars_fragment.replace(a, 'float nl0 = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( -.02, .1, nl0 ) * .72 + smoothstep( .38, .5, nl0 ) * .28;');
-  const b = '#include <lights_fragment_end>'; C.meshphysical_frag = C.meshphysical_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3.2 ); reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1., .97, .88 ) * smoothstep( .35, .8, rimF ) * .55;');
-  C.meshlambert_frag = C.meshlambert_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3. ); reflectedLight.directDiffuse += diffuseColor.rgb * smoothstep( .4, .85, rimF ) * .35;'); }
+  { const sp = C.lights_physical_pars_fragment; const r = sp.replace(/reflectedLight\.directSpecular \+= irradiance \* BRDF_GGX/g, 'reflectedLight.directSpecular += .08 * irradiance * BRDF_GGX'); C.lights_physical_pars_fragment = r; }
+  const b = '#include <lights_fragment_end>'; C.meshphysical_frag = C.meshphysical_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3.2 ); reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1., .97, .88 ) * smoothstep( .45, .9, rimF ) * .16;');
+  C.meshlambert_frag = C.meshlambert_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3. ); reflectedLight.directDiffuse += diffuseColor.rgb * smoothstep( .5, .9, rimF ) * .1;'); }
 const renderer = new THREE.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance' });
 renderer.setPixelRatio(CFG().dpr); renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
