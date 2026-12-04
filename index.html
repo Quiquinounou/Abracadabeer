@@ -144,7 +144,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="go" id="go">TOUCHE POUR COMMENCER</div>
   <small id="help"></small>
   <div id="load">Chargement de la physique…</div>
-  <small style="font-size:10.5px;opacity:.4">Personnage : Quaternius (CC0) · Sons : Last Day Dreaming (CC BY-ND 4.0), dklon, qubodup (CC-BY 3.0), artisticdude, StarNinjas, Fantozzi (CC0) · Musiques : « Dragon Tail Tavern » de jan125 (CC-BY 4.0), « King's Feast » de RandomMind (CC0)</small>
+  <small style="font-size:10.5px;opacity:.4">Personnage : Quaternius (CC0) · Sons : Last Day Dreaming (CC BY-ND 4.0), dklon, qubodup (CC-BY 3.0), artisticdude, StarNinjas, Fantozzi (CC0) · Musiques : « La Spensierata » de Bruno Belotti (CC-BY-SA 3.0), « Enchanted Festival » de Matthew Pablo (CC-BY 3.0)</small>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -452,9 +452,11 @@ function burst(x, y, z, n, spd, life, s0, s1, c0, c1, opt = {}) { const sys = op
 // ---------------- sound (generated in code)
 const AU = { ctx: null };
 const MUS = { on: (() => { try { return localStorage.getItem('ab-mus') !== '0'; } catch (e) { return true; } })(), el: {}, cur: null };
-function musEl(k) { let a = MUS.el[k]; if (!a) { a = MUS.el[k] = new Audio('m/' + k + '.mp3'); a.loop = true; a.preload = 'auto'; try { if (AU.ctx) { const g = AU.ctx.createGain(); g.gain.value = 0; AU.ctx.createMediaElementSource(a).connect(g); g.connect(AU.ctx.destination); a._g = g; } else a.volume = 0; } catch (e) { } } return a; }
+function musAtt(a) { try { if (AU.ctx && !a._g) { const g = AU.ctx.createGain(); g.gain.value = 0; AU.ctx.createMediaElementSource(a).connect(g); g.connect(AU.ctx.destination); a._g = g; a.volume = 1; } } catch (e) { } }
+function musEl(k) { let a = MUS.el[k]; if (!a) { a = MUS.el[k] = new Audio('m/' + k + '.mp3'); a.loop = true; a.preload = 'auto'; a.volume = 0; } musAtt(a); return a; }
 function musVol(a, v) { if (a._g) a._g.gain.value = v; else a.volume = v; }
-function music(k) { MUS.cur = k; for (const n of ['pub', 'jeu']) { const a = MUS.el[n]; if (a && n !== k) { a.pause(); } } if (!MUS.on || !k) return; const a = musEl(k); musVol(a, k === 'pub' ? .55 : .32); a.play().catch(() => { }); }
+function music(k) { MUS.cur = k; for (const n of ['pub', 'jeu']) { const a = MUS.el[n]; if (a && n !== k) { a.pause(); } } if (!MUS.on || !k) return; const a = musEl(k); musVol(a, k === 'pub' ? .5 : .42); a.play().catch(() => { }); }
+music('pub'); { const go = () => { removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); removeEventListener('touchend', go, true); initAudio(); if (!MUS.cur || MUS.cur === 'pub') music('pub'); else music(MUS.cur); }; addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); addEventListener('touchend', go, true); }
 function initAudio() { if (AU.ctx) { AU.ctx.resume(); warmAll(); return; } try { const c = new (window.AudioContext || window.webkitAudioContext)(); AU.ctx = c; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 8; AU.m = c.createGain(); AU.m.gain.value = .85; AU.m.connect(comp); comp.connect(c.destination);
     const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); let br = 0; for (let i = 0; i < len; i++) { br = br * .97 + (Math.random() * 2 - 1) * .03; d[i] = (Math.random() * 2 - 1) * .6 + br * 6; } AU.nb = b; warmAll(); } catch (e) { } }
 function nz(type, f0, f1, q, g0, att, dec, delay = 0) { const c = AU.ctx; if (!c) return; const t = c.currentTime + delay; const s = c.createBufferSource(); s.buffer = AU.nb; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + att + dec);
