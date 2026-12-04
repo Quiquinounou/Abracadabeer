@@ -616,8 +616,8 @@ class Avatar {
     this.m.traverse(o => { if (o.isMesh && /Main/.test(o.material.name)) { o.material.color.setHex(robe); } });
     const rob = new THREE.MeshStandardMaterial({ map: robeTex(robe), roughness: .9, side: THREE.DoubleSide }); const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector2(.165 + t * t * .26 + t * .04 + Math.sin(t * 9) * .006, .12 - t * .94)); } const skirt = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), rob); skirt.castShadow = true;
     const hat = makeHat(robe, h), beard = makeBeard(bc, b);
-    this.parts = [{ o: hat, b: this.B.head, off: new V3(0, .21, 0), ex: new THREE.Euler(-.08, 0, 0) }, { o: beard, b: this.B.head, off: new V3(0, -.03, .11), ex: new THREE.Euler(.2, 0, 0) }, { o: skirt, b: this.B.hips, off: new V3(0, .02, 0) }];
-    for (const a of this.parts) { a.o.position.copy(a.off); a.b.add(a.o); this.att.push(a); } }
+    this.parts = [{ o: hat, b: this.B.head, off: new V3(0, .21, 0), ex: new THREE.Euler(-.08, 0, 0) }, { o: beard, b: this.B.head, off: new V3(0, .07, .125), ex: new THREE.Euler(.12, 0, 0) }, { o: skirt, b: this.B.hips, off: new V3(0, .02, 0) }];
+    for (const a of this.parts) { a.o.position.copy(a.off); a.b.add(a.o); this.att.push(a); } if (this.mix && this.mix.time > .05) this.fixAtt(); }
   dispose() { scene.remove(this.g); }
 }
 let me = null;
