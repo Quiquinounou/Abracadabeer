@@ -554,7 +554,7 @@ function makeBeard(col, style) { const g = new THREE.Group(); const m = new THRE
   const L = style === 1 ? .17 : .4; for (let k = -2; k <= 2; k++) { const len = L * (1 - Math.abs(k) * .16), c = new THREE.Mesh(new THREE.ConeGeometry(.058, len, 9), m); c.rotation.x = Math.PI; c.rotation.z = k * .14; c.position.set(k * .042, -len / 2 + .02, .012 - Math.abs(k) * .012); g.add(c); }
   const chin = new THREE.Mesh(new THREE.SphereGeometry(.105, 12, 8), m); chin.scale.set(1.05, .55, .55); chin.position.set(0, -.005, -.01); g.add(chin); return g; }
 
-const BN = { hips: 'DEF-hips', sp1: 'DEF-spine001', sp2: 'DEF-spine002', sp3: 'DEF-spine003', neck: 'DEF-neck', head: 'DEF-head', uaL: 'DEF-upper_armL', uaR: 'DEF-upper_armR', faL: 'DEF-forearmL', faR: 'DEF-forearmR', thL: 'DEF-thighL', thR: 'DEF-thighR', shL: 'DEF-shinL', shR: 'DEF-shinR', handR: 'DEF-handR' };
+const BN = { hips: 'DEF-hips', sp1: 'DEF-spine001', sp2: 'DEF-spine002', sp3: 'DEF-spine003', neck: 'DEF-neck', head: 'DEF-head', uaL: 'DEF-upper_armL', uaR: 'DEF-upper_armR', faL: 'DEF-forearmL', faR: 'DEF-forearmR', thL: 'DEF-thighL', thR: 'DEF-thighR', shL: 'DEF-shinL', shR: 'DEF-shinR', ftL: 'DEF-footL', ftR: 'DEF-footR', handR: 'DEF-handR' };
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new V3();
 function rotW(bone, ax, ang) { if (!bone || !ang) return; bone.parent.getWorldQuaternion(_qa); _va.copy(ax).applyQuaternion(_qa.invert()).normalize(); bone.quaternion.premultiply(_qb.setFromAxisAngle(_va, ang)); bone.updateMatrixWorld(true); }
 const springs = () => ({ lf: 0, lfv: 0, ls: 0, lsv: 0, hd: 0, hdv: 0 });
@@ -582,7 +582,13 @@ class Avatar {
   cast(kind, hold) { if (!this.mix) return; const a = kind === 'long' ? this.A.hold : kind === 'raise' ? this.A.enter : this.A.shoot; if (!a) return; if (this.castA && this.castA !== a) this.castA.fadeOut(.08); a.reset(); a.timeScale = kind === 'raise' ? 1.3 : 1.6; a.fadeIn(.06).play(); if (this.cur) { this.cur.fadeOut(.08); this.cur = null; } this.castA = a; this.castT = hold ? 1e9 : Math.min(1, a.getClip().duration / a.timeScale) * .9; if (kind === 'raise') this.spin = Math.PI * 2; this.twirl = 0; this.idle = 0; }
   endHold() { if (this.castA === this.A.hold) this.castT = 0; }
   // s = { x, y, z, face, spd, air, vy, lev, tumble }
-  update(dt, s) { const g = this.g; g.position.set(s.x, s.y, s.z); const dF = angLerp(0, s.face - this.prevFace, 1) / Math.max(dt, 1e-3); this.prevFace = s.face; const acc = (s.spd - this.prevSpd) / Math.max(dt, 1e-3); this.prevSpd = s.spd;
+  clothTick(dt) { if (!this.sk || !this.cu || dt <= 0) return; const g = this.g, c = this.cu, wp = g.position; if (!this.lp) this.lp = wp.clone(); const vx = (wp.x - this.lp.x) / dt, vz = (wp.z - this.lp.z) / dt; this.lp.copy(wp); const ry = g.rotation.y, cs = Math.cos(-ry), sn = Math.sin(-ry);
+    const lx = vx * cs + vz * sn, lz = -vx * sn + vz * cs; const dr = ((ry - this.fp + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this.fp = ry; const turn = clamp(dr / dt, -12, 12);
+    const tx = clamp(-lx * .045 + turn * .02, -.42, .42), tz = clamp(-lz * .045, -.42, .42); this.swv.x += ((tx - this.sw.x) * 60 - this.swv.x * 7) * dt; this.swv.y += ((tz - this.sw.y) * 60 - this.swv.y * 7) * dt; this.sw.addScaledVector(this.swv, dt); c.uSway.value.copy(this.sw);
+    c.uT.value += dt * (1 + Math.hypot(vx, vz) * .15); c.uFl.value = lerp(c.uFl.value, Math.min(1, Math.hypot(vx, vz) / 9 + Math.hypot(WIND.x, WIND.z) * .03), Math.min(1, dt * 3));
+    const B = this.B, sk = this.sk; sk.updateMatrixWorld(); const tl = (b, o) => { if (b) { b.getWorldPosition(o); sk.worldToLocal(o); } };
+    tl(B.thL, c.uHL.value); tl(B.shL, c.uKL.value); tl(B.ftL, c.uFL.value); tl(B.thR, c.uHR.value); tl(B.shR, c.uKR.value); tl(B.ftR, c.uFR.value); }
+  update(dt, s) { this.clothTick(dt); const g = this.g; g.position.set(s.x, s.y, s.z); const dF = angLerp(0, s.face - this.prevFace, 1) / Math.max(dt, 1e-3); this.prevFace = s.face; const acc = (s.spd - this.prevSpd) / Math.max(dt, 1e-3); this.prevSpd = s.spd;
     if (this.spin > 0) { const k = Math.min(this.spin, dt * 16); this.spin -= k; this.spinA = (this.spinA || 0) + k; } else this.spinA = 0; g.rotation.y = s.face + (this.spinA || 0);
     this.tum.rotation.x = s.tumble > 0 ? (1 - s.tumble / .9) * Math.PI * 2 : 0;
     if (!this.mix) return; const air = s.air && s.lev <= 0;
@@ -614,7 +620,13 @@ class Avatar {
   dress(robe, lk = '000') { if (!this.B || !this.B.head) return; this.col = robe; this.lk = lk; const h = +lk[0] || 0, b = +lk[1] || 0, bc = BEARDC[+lk[2] || 0] || BEARDC[0];
     for (const a of this.parts) { a.o.parent && a.o.parent.remove(a.o); const k = this.att.indexOf(a); if (k >= 0) this.att.splice(k, 1); }
     this.m.traverse(o => { if (o.isMesh && /Main/.test(o.material.name)) { o.material.color.setHex(robe); } });
-    const rob = new THREE.MeshStandardMaterial({ map: robeTex(robe), roughness: .9, side: THREE.DoubleSide }); const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector2(.165 + t * t * .26 + t * .04 + Math.sin(t * 9) * .006, .12 - t * .94)); } const skirt = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), rob); skirt.castShadow = true;
+    const rob = new THREE.MeshStandardMaterial({ map: robeTex(robe), roughness: .9, side: THREE.DoubleSide }); const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector2(.165 + t * t * .26 + t * .04 + Math.sin(t * 9) * .006, .12 - t * .94)); } const cu = { uSway: { value: new THREE.Vector2() }, uT: { value: 0 }, uFl: { value: 0 }, uHL: { value: new V3(.1, 0, 0) }, uKL: { value: new V3(.1, -.45, 0) }, uFL: { value: new V3(.1, -.9, 0) }, uHR: { value: new V3(-.1, 0, 0) }, uKR: { value: new V3(-.1, -.45, 0) }, uFR: { value: new V3(-.1, -.9, 0) } }; this.cu = cu;
+    rob.onBeforeCompile = sh => { Object.assign(sh.uniforms, cu); sh.vertexShader = 'uniform vec2 uSway; uniform float uT, uFl; uniform vec3 uHL, uKL, uFL, uHR, uKR, uFR;\nvec3 legAt(float y, vec3 H, vec3 K, vec3 F) { return y > K.y ? mix(K, H, clamp((y - K.y) / max(.01, H.y - K.y), 0., 1.)) : mix(F, K, clamp((y - F.y) / max(.01, K.y - F.y), 0., 1.)); }\nvec2 legPush(vec3 p, vec3 H, vec3 K, vec3 F) { vec3 L = legAt(p.y, H, K, F); float lr = length(L.xz) + .07, pr = length(p.xz); vec2 dir = p.xz / max(pr, 1e-4); float al = dot(dir, L.xz / max(length(L.xz), 1e-4)); float w = smoothstep(.55, .95, al); return dir * max(0., lr - pr) * w; }\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float tt = clamp((.12 - position.y) / .94, 0., 1.), w2 = tt * tt; vec3 p0 = transformed; float ang = atan(p0.z, p0.x);
+      vec2 pu = legPush(p0, uHL, uKL, uFL) + legPush(p0, uHR, uKR, uFR); transformed.xz += pu * smoothstep(.0, .25, tt);
+      transformed.xz += uSway * w2; transformed.y += length(uSway) * w2 * .35;
+      float fl = sin(ang * 4. + uT * 5.5 + tt * 3.) * .6 + sin(ang * 7. - uT * 8.3) * .4; transformed.xz += normalize(p0.xz + 1e-4) * fl * w2 * (.008 + uFl * .045);`); };
+    const skirt = new THREE.Mesh(new THREE.LatheGeometry(pts, 40, 0, Math.PI * 2), rob); skirt.castShadow = true; skirt.frustumCulled = false; this.sk = skirt; this.swv = new THREE.Vector2(); this.sw = new THREE.Vector2(); this.lp = null; this.fp = 0;
     const hat = makeHat(robe, h), beard = makeBeard(bc, b);
     this.parts = [{ o: hat, b: this.B.head, off: new V3(0, .21, 0), ex: new THREE.Euler(-.08, 0, 0) }, { o: beard, b: this.B.head, off: new V3(0, .07, .125), ex: new THREE.Euler(.12, 0, 0) }, { o: skirt, b: this.B.hips, off: new V3(0, .02, 0) }];
     for (const a of this.parts) { a.o.position.copy(a.off); a.b.add(a.o); this.att.push(a); } if (this.mix && this.mix.time > .05) this.fixAtt(); }
