@@ -1413,7 +1413,7 @@ function applyQ() { const c = CFG(); blocks.castShadow = !!QUAL; renderer.toneMa
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(vec3(l),c.rgb,1.18);c.rgb*=mix(vec3(.96,.98,1.04),vec3(1.05,1.01,.94),smoothstep(.2,.9,l));vec2 d=vUv-.5;c.rgb*=1.-dot(d,d)*.45;gl_FragColor=c;}' }));
   const W = Math.floor(innerWidth * c.dpr / 2), Hh = Math.floor(innerHeight * c.dpr / 2); if (depthRT) depthRT.dispose(); depthRT = new THREE.WebGLRenderTarget(W, Hh); depthRT.depthTexture = new THREE.DepthTexture(W, Hh); SOFT.tDepth.value = depthRT.depthTexture; SOFT.uRes.value.set(innerWidth * c.dpr, innerHeight * c.dpr); SOFT.uNear.value = camera.near; SOFT.uFar.value = camera.far;
-  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), QUAL ? .75 : .6, .55, .82); composer.addPass(bloom); composer.addPass(new OutputPass());
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), QUAL ? .75 : .6, .55, .96); composer.addPass(bloom); composer.addPass(new OutputPass());
   composer.setPixelRatio(c.dpr); composer.setSize(innerWidth, innerHeight); const s = innerHeight * c.dpr * .55; FXP.u.uScale.value = SMK.u.uScale.value = s; }
 applyQ();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); applyQ(); });
