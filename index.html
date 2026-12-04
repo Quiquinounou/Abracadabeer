@@ -311,7 +311,7 @@ const GX = new Float32Array(GRASS_N), GZ = new Float32Array(GRASS_N), GS = new F
 const grassGeo = new THREE.ConeGeometry(.045, .62, 3); grassGeo.translate(0, .31, 0);
 const grassMat = new THREE.MeshLambertMaterial({ color: 0xffffff }); const GRU = { uGT: { value: 0 } };
 grassMat.onBeforeCompile = sh => { sh.uniforms.uGT = GRU.uGT; sh.vertexShader = 'uniform float uGT; varying float vGy;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-  vGy = clamp(position.y / .62, 0., 1.); vec4 wp0 = instanceMatrix * vec4(0., 0., 0., 1.); float ph = wp0.x * .21 + wp0.z * .17; float sw = (sin(uGT * 1.7 + ph) * .6 + sin(uGT * 3.1 + ph * 1.7) * .25 + .35) * vGy * vGy * .28; transformed.x += sw; transformed.z += sw * .45;`);
+  vGy = clamp(position.y / .62, 0., 1.); vec4 wp0 = instanceMatrix * vec4(0., 0., 0., 1.); transformed *= smoothstep(1.2, 3.2, length(wp0.xz - cameraPosition.xz) + max(0., cameraPosition.y - wp0.y - 1.5) * 2.); float ph = wp0.x * .21 + wp0.z * .17; float sw = (sin(uGT * 1.7 + ph) * .6 + sin(uGT * 3.1 + ph * 1.7) * .25 + .35) * vGy * vGy * .28; transformed.x += sw; transformed.z += sw * .45;`);
   sh.fragmentShader = 'varying float vGy;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= mix(.45, 1.25, vGy);'); };
 const grass = new THREE.InstancedMesh(grassGeo, grassMat, GRASS_N);
 const FX = new Float32Array(FLOWER_N), FZ = new Float32Array(FLOWER_N), FA = new Uint8Array(FLOWER_N);
@@ -328,7 +328,7 @@ const TERT = new Float32Array(TN * TN * 4); const terTex = new THREE.DataTexture
 const NG_N = MOBILE ? 16000 : 38000, NG_S = MOBILE ? 34 : 44; const NGU = { uTS: { value: TS }, uC: { value: new THREE.Vector2() }, uS: { value: NG_S }, tTer: { value: terTex } };
 const ngMat = new THREE.MeshLambertMaterial({ color: 0xffffff }); ngMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, NGU); sh.uniforms.uGT = GRU.uGT;
   sh.vertexShader = 'uniform float uGT, uS, uTS; uniform vec2 uC; uniform sampler2D tTer; varying float vGy;\n' + sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = mat3(instanceMatrix) * position; vec3 off = instanceMatrix[3].xyz; vec2 w = off.xz + uS * floor((uC - off.xz) / uS + .5); vec4 tt = texture2D(tTer, (w + uTS * .5) / uTS);
-    float d = length(w - uC) / (uS * .5); float k = (1. - smoothstep(.7, 1., d)) * (1. - smoothstep(.25, .45, tt.g)) * step(-1.3, tt.r) * step(tt.r, 9.); vGy = clamp(position.y / .62, 0., 1.);
+    float d = length(w - uC) / (uS * .5); float k = smoothstep(1.2, 3.2, length(w - cameraPosition.xz) + max(0., cameraPosition.y - tt.r - 1.5) * 2.) * (1. - smoothstep(.7, 1., d)) * (1. - smoothstep(.25, .45, tt.g)) * step(-1.3, tt.r) * step(tt.r, 9.); vGy = clamp(position.y / .62, 0., 1.);
     float ph = w.x * .21 + w.y * .17; float sw = (sin(uGT * 1.7 + ph) * .6 + sin(uGT * 3.1 + ph * 1.7) * .25 + .35) * vGy * vGy * .28; transformed *= k; transformed.x += sw * k; transformed.z += sw * .45 * k; transformed += vec3(w.x, tt.r - .06, w.y);`).replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); gl_Position = projectionMatrix * mvPosition;');
   sh.fragmentShader = 'varying float vGy;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= mix(.45, 1.25, vGy);'); };
 const nearGrass = new THREE.InstancedMesh(grassGeo, ngMat, NG_N); nearGrass.frustumCulled = false; nearGrass.receiveShadow = true;
