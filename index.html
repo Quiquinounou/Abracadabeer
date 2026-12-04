@@ -307,6 +307,19 @@ function placeGrass(i, s = 1) { _q.setFromAxisAngle(_v.set(0, 1, 0), GR[i]); _m.
 function placeFlower(i, s = 1) { _m.makeScale(s, s, s); _m.setPosition(FX[i], heightAt(FX[i], FZ[i]), FZ[i]); flowers.setMatrixAt(i, _m); }
 for (let i = 0; i < GRASS_N; i++) placeGrass(i); for (let i = 0; i < FLOWER_N; i++) placeFlower(i);
 grass.receiveShadow = true; scene.add(grass, flowers);
+// tapis d'herbe dense qui suit le joueur : les brins se replacent en boucle autour de lui (hauteur lue dans une texture du sol)
+const TERT = new Float32Array(TN * TN * 4); const terTex = new THREE.DataTexture(TERT, TN, TN, THREE.RGBAFormat, THREE.FloatType); terTex.magFilter = terTex.minFilter = THREE.LinearFilter;
+const NG_N = MOBILE ? 16000 : 38000, NG_S = MOBILE ? 34 : 44; const NGU = { uC: { value: new THREE.Vector2() }, uS: { value: NG_S }, tTer: { value: terTex } };
+const ngMat = new THREE.MeshLambertMaterial({ color: 0xffffff }); ngMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, NGU); sh.uniforms.uGT = GRU.uGT;
+  sh.vertexShader = 'uniform float uGT, uS; uniform vec2 uC; uniform sampler2D tTer; varying float vGy;\n' + sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = mat3(instanceMatrix) * position; vec3 off = instanceMatrix[3].xyz; vec2 w = off.xz + uS * floor((uC - off.xz) / uS + .5); vec4 tt = texture2D(tTer, (w + 150.) / 300.);
+    float d = length(w - uC) / (uS * .5); float k = (1. - smoothstep(.7, 1., d)) * (1. - smoothstep(.25, .45, tt.g)) * step(-1.3, tt.r) * step(tt.r, 9.); vGy = clamp(position.y / .62, 0., 1.);
+    float ph = w.x * .21 + w.y * .17; float sw = (sin(uGT * 1.7 + ph) * .6 + sin(uGT * 3.1 + ph * 1.7) * .25 + .35) * vGy * vGy * .28; transformed *= k; transformed.x += sw * k; transformed.z += sw * .45 * k; transformed += vec3(w.x, tt.r - .06, w.y);`).replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); gl_Position = projectionMatrix * mvPosition;');
+  sh.fragmentShader = 'varying float vGy;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= mix(.45, 1.25, vGy);'); };
+const nearGrass = new THREE.InstancedMesh(grassGeo, ngMat, NG_N); nearGrass.frustumCulled = false; nearGrass.receiveShadow = true;
+{ const c = new THREE.Color(); for (let n = 0; n < NG_N; n++) { _q.setFromAxisAngle(_v.set(0, 1, 0), srnd() * 6.28); const sc = .6 + srnd() * .8; _m.compose(_v2.set(srnd() * NG_S, 0, srnd() * NG_S), _q, _s.set(sc, sc * (.8 + srnd() * .6), sc)); nearGrass.setMatrixAt(n, _m); c.setHSL(.22 + srnd() * .07, .62, .34 + srnd() * .16); nearGrass.setColorAt(n, c); } }
+scene.add(nearGrass);
+function terTexUpdate() { for (let i = 0; i < TN * TN; i++) { TERT[i * 4] = H[i]; TERT[i * 4 + 1] = Math.max(DIRT[i], SCOR[i]); } terTex.needsUpdate = true; }
+terTexUpdate();
 function burnGrass(x, z, R) { const R2 = R * R; let ch = false; for (let i = 0; i < GRASS_N; i++) if (GA[i]) { const dx = GX[i] - x, dz = GZ[i] - z; if (dx * dx + dz * dz < R2) { GA[i] = 0; _m.makeScale(0, 0, 0); grass.setMatrixAt(i, _m); ch = true; } }
   for (let i = 0; i < FLOWER_N; i++) if (FA[i]) { const dx = FX[i] - x, dz = FZ[i] - z; if (dx * dx + dz * dz < R2) { FA[i] = 0; _m.makeScale(0, 0, 0); flowers.setMatrixAt(i, _m); ch = true; } }
   if (ch) { grass.instanceMatrix.needsUpdate = true; flowers.instanceMatrix.needsUpdate = true; } }
@@ -1228,7 +1241,7 @@ function updatePlayer(dt) { let fx = 0, fz = 0; if (keys.KeyW || keys.KeyZ || ke
   const g = groundAt(P.x, P.y, P.z); if (P.lev > 0) { P.lev -= dt; P.y += (g + 2.6 - P.y) * Math.min(1, dt * 3); P.vy = 0; P.ground = false; return; }
   if (keys.Space && P.ground) { P.vy = 9.5; P.ground = false; } P.vy -= 24 * dt; if (keys.Space && P.vy < -2.5 && P.tumble <= 0) P.vy = -2.5; P.y += P.vy * dt;
   if (P.y <= g) { if (g - P.y < 1.2 || P.vy <= 0) { P.y = g; if (P.vy < -21 && !P.slam) hurt((-P.vy - 21) * 2.5, P.lastByT > 0 ? P.lastBy : null); if (P.slam && P.vy < 0) { P.slam = false; CASTER.x = P.x; CASTER.y = g; CASTER.z = P.z; sendCast(6, { x: P.x, y: g, z: P.z }); castQuake(P.x, g, P.z); } P.vy = 0; P.ground = true; } } else if (P.y > g + .05) P.ground = false; if (P.y < g - 1.2) P.y = g; }
-function frame() { requestAnimationFrame(frame); const rdt = Math.min(clock.getDelta(), .05); WU.uT.value += rdt; GRU.uGT.value += rdt; if (slowT > 0) { slowT -= rdt; if (slowT <= 0) timeScale = 1; } else timeScale = Math.min(1, timeScale + rdt * 3); const dt = rdt * timeScale;
+function frame() { requestAnimationFrame(frame); const rdt = Math.min(clock.getDelta(), .05); WU.uT.value += rdt; GRU.uGT.value += rdt; NGU.uC.value.set(P.x, P.z); if (slowT > 0) { slowT -= rdt; if (slowT <= 0) timeScale = 1; } else timeScale = Math.min(1, timeScale + rdt * 3); const dt = rdt * timeScale;
   if (started && !CINE.on) updatePlayer(rdt); if (started) { drunkTick(rdt); tiltTick(rdt); pickTick(rdt); }
   if (started) pinsTick(); const cine = started && cineTick(rdt); if (!cine) placeCam(rdt); if (me) me.update(rdt, { x: P.x, y: P.y, z: P.z, face: P.face, spd: P.spd, air: !P.ground && !CINE.on, lev: P.lev, tumble: P.tumble, skid: P.skid, dk: P.dk }); netUpdate(rdt); if (!cine) { camera.rotation.set(0, 0, 0, 'YXZ'); camera.rotation.order = 'YXZ'; camera.rotation.y = P.yaw; camera.rotation.x = P.pitch; camera.rotation.z = Math.sin(performance.now() / 1430) * .045 * P.dk; }
   if (!cine) lookCam();
@@ -1253,7 +1266,7 @@ function frame() { requestAnimationFrame(frame); const rdt = Math.min(clock.getD
     if (dyn.length > max * .8) { const sl = []; for (const i of dyn) { const b = BODY[i]; if (b.isSleeping()) sl.push([i, -1]); else { const v = b.linvel(); const s = v.x * v.x + v.y * v.y + v.z * v.z; if (s < 2) sl.push([i, s]); } } sl.sort((a, b) => a[1] - b[1]); const over = Math.max(dyn.length - max * .75, 0); for (let k = 0; k < Math.min(over, sl.length); k++) toRest(sl[k][0]);
       if (dyn.length > max * 1.35) { const all = dyn.map(i => { const v = BODY[i].linvel(); return [i, v.x * v.x + v.y * v.y + v.z * v.z]; }).sort((a, b) => a[1] - b[1]); for (let k = 0; k < dyn.length - max * 1.2 && k < all.length; k++) toRest(all[k][0]); } }
     for (let k = dyn.length - 1; k >= 0; k--) { const i = dyn[k], b = BODY[i]; if (b.isSleeping()) { toRest(i); continue; } const v = b.linvel(); if (v.x * v.x + v.y * v.y + v.z * v.z < .6 && chNow - (BT[i] || 0) > 1.2) toRest(i); } }
-  if (terrainDirtyT >= 0) { terrainDirtyT += rdt; if (terrainDirtyT > .15) { buildTerrainCollider(); terrainDirtyT = -1; } } if (terrainVisDirty) { refreshTerrain(); terrainVisDirty = false; }
+  if (terrainDirtyT >= 0) { terrainDirtyT += rdt; if (terrainDirtyT > .15) { buildTerrainCollider(); terrainDirtyT = -1; } } if (terrainVisDirty) { refreshTerrain(); terTexUpdate(); terrainVisDirty = false; }
   movers.count = Math.min(dyn.length, MOVE_CAP); if (movers.count) { const a = movers.instanceMatrix; a.clearUpdateRanges(); a.addUpdateRange(0, movers.count * 16); a.needsUpdate = true; } if (mCol) { movers.instanceColor.needsUpdate = true; mCol = false; }
   if (sMax >= sMin) { const a = blocks.instanceMatrix; a.clearUpdateRanges(); a.addUpdateRange(sMin * 16, (sMax - sMin + 1) * 16); a.needsUpdate = true; sMin = 1e9; sMax = -1; } if (cMax >= cMin) { const a = blocks.instanceColor; a.clearUpdateRanges(); a.addUpdateRange(cMin * 3, (cMax - cMin + 1) * 3); a.needsUpdate = true; cMin = 1e9; cMax = -1; }
   // sky / lights
