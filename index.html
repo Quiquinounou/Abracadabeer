@@ -72,6 +72,7 @@ canvas{display:block;width:100%;height:100%}
 #start .go{margin-top:8px;padding:14px 30px;border-radius:999px;background:#ff7a2a;color:#160800;font-weight:800;font-size:17px;box-shadow:0 0 30px rgba(255,122,42,.6)}
 #start small{opacity:.6;font-size:12.5px;max-width:420px}
 #load{font-size:13px;opacity:.7}
+#who{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#who input{font:600 16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;width:170px;min-height:44px}#who input::placeholder{color:rgba(255,255,255,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">
@@ -99,6 +100,7 @@ canvas{display:block;width:100%;height:100%}
   <p>Une tournée de trop à la taverne, et les mages sortent tout casser. Dix sorts, un monde entièrement destructible, et le temps qui répare.</p>
   <div class="go" id="go">Toucher pour jouer</div>
   <small id="help"></small>
+  <div id="who"><input id="nmI" maxlength="16" placeholder="Ton nom de mage" autocomplete="off"><input id="rmI" maxlength="24" placeholder="Salle" autocomplete="off"></div>
   <div id="load">Chargement de la physique…</div>
   <small style="font-size:11px;opacity:.45">Personnage : Quaternius (CC0) · Sons : Kenney, qubodup, DoKashiteru, dklon (CC-BY 3.0), Last Day Dreaming (CC BY-ND 4.0)</small>
 </div>
@@ -735,10 +737,10 @@ function nameTag(txt, col) { const c = document.createElement('canvas'); c.width
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true })); s.scale.set(2, .5, 1); s.position.y = 1.35; return s; }
 function remState(r) { return r.s; }
 function upsertRemote(p) { const pr = p.presence || {}; if (!Array.isArray(pr.p) || pr.p.length !== 3 || !pr.p.every(Number.isFinite)) return; let r = REM.get(p.peer);
-  if (!r) { const rc = Number.isFinite(pr.rc) ? pr.rc : 0x888888; r = { av: new Avatar(rc, false), s: { x: pr.p[0], y: pr.p[1], z: pr.p[2], face: 0, spd: 0, air: false, lev: 0, tumble: 0, skid: 0 }, tgt: pr.p.slice(), seq: pr.cs | 0, by: p.by, beamT: 0, beamM: null, tag: null, peer: p.peer }; REM.set(p.peer, r); resolveName(r); }
+  if (!r) { const rc = Number.isFinite(pr.rc) ? pr.rc : 0x888888; r = { nm: typeof pr.nm === 'string' ? pr.nm.slice(0, 16) : '', av: new Avatar(rc, false), s: { x: pr.p[0], y: pr.p[1], z: pr.p[2], face: 0, spd: 0, air: false, lev: 0, tumble: 0, skid: 0 }, tgt: pr.p.slice(), seq: pr.cs | 0, by: p.by, beamT: 0, beamM: null, tag: null, peer: p.peer }; REM.set(p.peer, r); resolveName(r); }
   r.tgt = pr.p.slice(); r.g = typeof pr.g === 'string' ? pr.g : ''; r.sc = Number.isFinite(pr.sc) ? pr.sc : 0; r.hp = Number.isFinite(pr.hp) ? pr.hp : 100; r.face = +pr.f || 0; r.spdT = +pr.v || 0; r.s.air = !!pr.a; r.s.lev = pr.l ? 1 : 0; r.s.tumble = +pr.t || 0; r.s.skid = pr.k ? 1 : 0; r.s.dk = Number.isFinite(pr.dk) ? pr.dk : 0; r.bm = Array.isArray(pr.bm) && pr.bm.length === 3 && pr.bm.every(Number.isFinite) ? pr.bm : null;
   const cs = pr.cs | 0; if (cs !== r.seq) { r.seq = cs; const k = String(pr.ck || 'shoot'); r.av.cast(k.replace('!', '') === 'raise' ? 'raise' : k.startsWith('long') ? 'long' : 'shoot', k.endsWith('!')); } if (!r.bm && r.av.castA === r.av.A?.hold && !r.s.lev) r.av.endHold(); }
-async function resolveName(r) { let n = 'Sorcier'; try { if (USER && r.by) { const ps = await USER.profiles([r.by]); n = (ps && ps[r.by] && ps[r.by].name) || n; } } catch (e) { } n = String(n).split(' ')[0].slice(0, 16); r.name = n; r.tag = nameTag(n, '#fff'); r.av.g.add(r.tag); r.tag.position.y = 2.25; }
+async function resolveName(r) { let n = 'Sorcier'; if (r.nm) n = r.nm; try { if (USER && r.by) { const ps = await USER.profiles([r.by]); n = (ps && ps[r.by] && ps[r.by].name) || n; } } catch (e) { } n = String(n).split(' ')[0].slice(0, 16); r.name = n; r.tag = nameTag(n, '#fff'); r.av.g.add(r.tag); r.tag.position.y = 2.25; }
 function dropRemote(peer) { const r = REM.get(peer); if (!r) return; r.av.dispose(); if (r.beamM) { scene.remove(r.beamM); } REM.delete(peer); }
 function netUpdate(dt) { for (const r of REM.values()) { const s = r.s, k = 1 - Math.exp(-dt * 12); const px = s.x, pz = s.z; s.x = lerp(s.x, r.tgt[0], k); s.y = lerp(s.y, r.tgt[1], k); s.z = lerp(s.z, r.tgt[2], k); s.spd = lerp(s.spd, r.spdT || 0, k); s.face = angLerp(s.face, r.face || 0, k);
     if (Math.hypot(r.tgt[0] - s.x, r.tgt[2] - s.z) > 25) { s.x = r.tgt[0]; s.y = r.tgt[1]; s.z = r.tgt[2]; }
@@ -754,7 +756,28 @@ function remoteCast(d, peer) { if (!d || !Number.isInteger(d.i) || d.i < 0 || d.
   switch (sp.id) { case 'meteor': castMeteor(x, y, z); break; case 'sing': rune(CASTER.x, gy, CASTER.z, 3.2, sp.col, 1.8, { follow: who }); pillar(sp.col, 1.4, who); castSing(x, y, z); break; case 'tornado': rune(x, y + .1, z, 6, sp.col, 1.3); castTornado(x, y, z); break;
     case 'storm': rune(CASTER.x, gy, CASTER.z, 3.2, sp.col, 2.6, { follow: who }); pillar(sp.col, 2.2, who); castStorm(x, y, z); break; case 'blade': castBlade(); break; case 'ice': castIce(x, y, z); break; case 'quake': castQuake(x, y, z); break;
     case 'arma': rune(CASTER.x, gy, CASTER.z, 3.2, sp.col, 4.9, { follow: who }); pillar(sp.col, 4.5, who); castArma(x, y, z); break; case 'time': castTime(); break; } OWN = 'me'; CPOW = 1; }
-async function initNet() { try { if (!window.claude || !window.claude.use) return; ROOM = await window.claude.use('room'); USER = await window.claude.use('user'); if (!ROOM) { netEl.textContent = 'Solo'; return; }
+// salon multijoueur hors de claude.ai : relais MQTT public (gratuit, sans compte)
+const SITE = !(window.claude && window.claude.use);
+let MY_NAME = 'Sorcier', ROOM_CODE = 'taverne'; try { MY_NAME = localStorage.getItem('ab-name') || MY_NAME; ROOM_CODE = localStorage.getItem('ab-room') || ROOM_CODE; } catch (e) { }
+async function mqttRoom(code) { const mqtt = await import('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js'); const lib = mqtt.default || mqtt;
+  const id = Math.random().toString(36).slice(2, 10), base = 'abracadabeer/v1/' + code.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24) + '/';
+  const q = new URLSearchParams(location.search).get('mqtt'); const urls = q ? [q] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  let cli = null, ui = 0, myPres = {}, lastPub = 0; const H = {}, PM = new Map(), PC = [], self = { peer: id, by: null, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: myPres, updatedAt: 0 };
+  const peers = () => [self, ...PM.values()]; const fire = (j, l, u) => { const ch = { peers: peers(), joined: j, left: l, updated: u }; for (const f of PC) try { f(ch); } catch (e) { console.warn(e); } };
+  function connect() { cli = lib.connect(urls[ui % urls.length], { clientId: 'ab_' + id + '_' + ui, keepalive: 20, reconnectPeriod: 3000, connectTimeout: 7000, clean: true });
+    cli.on('connect', () => { cli.subscribe(base + '#', { qos: 0 }); netEl.textContent = PM.size ? `${PM.size + 1} sorciers ici` : 'Seul pour l’instant · salle « ' + code + ' »'; });
+    cli.on('error', () => { }); cli.on('offline', () => { if (!cli.connected && PM.size === 0) { try { cli.end(true); } catch (e) { } ui++; setTimeout(connect, 1500); } });
+    cli.on('message', (t, buf) => { let m; try { m = JSON.parse(new TextDecoder().decode(buf)); } catch (e) { return; } if (!m || m.f === id || typeof m.f !== 'string') return; const r = t.slice(base.length);
+      if (r === 'p') { const prev = PM.get(m.f); const p = { peer: m.f, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: false, presence: (m.d && typeof m.d === 'object') ? m.d : {}, updatedAt: Date.now() }; PM.set(m.f, p); prev ? fire([], [], [p]) : fire([p], [], []); }
+      else if (r === 'e') { for (const f of (H[m.t] || [])) try { f({ topic: m.t, data: m.d, peer: m.f, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: false }); } catch (e) { console.warn(e); } }
+      else if (r === 'bye') { const p = PM.get(m.f); if (p) { PM.delete(m.f); fire([], [p], []); } } }); }
+  connect(); setInterval(() => { const now = Date.now(); for (const [k, p] of PM) if (now - p.updatedAt > 6000) { PM.delete(k); fire([], [p], []); } if (cli && cli.connected && now - lastPub > 2000) pub(); }, 1000);
+  const pub = () => { lastPub = Date.now(); if (cli && cli.connected) cli.publish(base + 'p', JSON.stringify({ f: id, d: myPres })); };
+  addEventListener('pagehide', () => { try { cli.publish(base + 'bye', JSON.stringify({ f: id })); } catch (e) { } });
+  return { presence: async o => { for (const k in o) { if (o[k] === null) delete myPres[k]; else myPres[k] = o[k]; } myPres.nm = MY_NAME; pub(); }, emit: async (t, d) => { if (cli && cli.connected) cli.publish(base + 'e', JSON.stringify({ f: id, t, d })); },
+    on: (t, f) => { (H[t] = H[t] || []).push(f); return () => { }; }, onPeers: f => { PC.push(f); return () => { }; }, peers, connected: () => !!(cli && cli.connected) }; }
+
+async function initNet() { try { if (SITE) { ROOM = await mqttRoom(ROOM_CODE); } else { ROOM = await window.claude.use('room'); USER = await window.claude.use('user'); } if (!ROOM) { netEl.textContent = 'Solo'; return; }
     ROOM.on('cast', m => { if (m.sameTab) return; remoteCast(m.data, m.peer); }, () => { });
     ROOM.on('game', m => { if (m.sameTab) return; const d = m.data; if (d && (d.k === 'race' || d.k === 'duel') && typeof d.id === 'string') startGame(d.k, d.id.slice(0, 24), d.k === 'race' ? 120 : 0); }, () => { });
     ROOM.on('ko', m => { if (m.sameTab) return; const d = m.data; if (d && d.g === G.id) registerKo(typeof d.by === 'string' ? d.by : null, m.peer); }, () => { });
@@ -851,7 +874,7 @@ function onOri(e) { if (e.beta == null || e.gamma == null) return; TILT.ok = tru
 async function toggleTilt() { if (TILT.on) { TILT.a0 = TILT.b0 = null; toast('Inclinaison recentrée'); return; } try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') throw new Error('refus'); } } catch (e) { toast('Le téléphone refuse l’inclinaison ici', 3); return; }
   addEventListener('deviceorientation', onOri); TILT.on = true; TILT.ok = false; TILT.a0 = null; toast('Penche le téléphone pour viser (touche encore pour recentrer)', 2.5);
   setTimeout(() => { if (!TILT.ok) { TILT.on = false; removeEventListener('deviceorientation', onOri); toast('Inclinaison indisponible : claude.ai bloque les capteurs du téléphone. Elle marchera une fois le jeu publié sur un site.', 5.5); } }, 1800); }
-function tiltTick(dt) { if (!TILT.on || !TILT.ok || CINE.on) return; const dz = v => Math.abs(v) < 2.5 ? 0 : v - Math.sign(v) * 2.5; P.yaw -= dz(TILT.b) * .045 * dt; P.pitch = clamp(P.pitch - dz(TILT.a) * .03 * dt, -1.2, 1.1); }
+function tiltTick(dt) { if (!TILT.on || !TILT.ok || CINE.on) return; const dz = v => Math.abs(v) < 2.5 ? 0 : v - Math.sign(v) * 2.5; P.yaw -= dz(TILT.b) * .045 * dt; P.pitch = clamp(P.pitch - dz(TILT.a) * .055 * dt, -1.2, 1.1); }
 
 // ---------------- UI
 const bar = document.getElementById('bar'), nameEl = document.getElementById('name'), castBtn = document.getElementById('cast');
@@ -889,7 +912,8 @@ addEventListener('pointercancel', endTouch);
 castBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); initAudio(); castBtn.classList.add('held'); doCast(true); });
 const castUp = e => { castBtn.classList.remove('held'); doCast(false); }; castBtn.addEventListener('pointerup', castUp); castBtn.addEventListener('pointercancel', castUp); castBtn.addEventListener('pointerleave', castUp);
 const jumpBtn = document.getElementById('jump'); jumpBtn.addEventListener('pointerdown', e => { e.stopPropagation(); keys.Space = true; }); const jUp = () => keys.Space = false; jumpBtn.addEventListener('pointerup', jUp); jumpBtn.addEventListener('pointercancel', jUp);
-document.getElementById('start').addEventListener('click', () => { if (!ready) return; started = true; initAudio(); document.getElementById('start').style.display = 'none'; try { if (MOBILE && document.documentElement.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { }); } catch (e) { } playIntro(() => { P.x = TAV.x; P.z = TAV.z - 14; P.y = heightAt(P.x, P.z); P.face = Math.PI; }); if (!MOBILE) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } });
+{ const w = document.getElementById('who'), ni = document.getElementById('nmI'), ri = document.getElementById('rmI'); if (!SITE) w.style.display = 'none'; ni.value = MY_NAME === 'Sorcier' ? '' : MY_NAME; ri.value = ROOM_CODE; for (const el of [ni, ri]) { el.addEventListener('click', e => e.stopPropagation()); el.addEventListener('pointerdown', e => e.stopPropagation()); } }
+document.getElementById('start').addEventListener('click', () => { if (!ready) return; if (SITE) { const ni = document.getElementById('nmI').value.trim(), ri = document.getElementById('rmI').value.trim(); MY_NAME = (ni || 'Sorcier').slice(0, 16); ROOM_CODE = (ri || 'taverne').slice(0, 24); try { localStorage.setItem('ab-name', MY_NAME); localStorage.setItem('ab-room', ROOM_CODE); } catch (e) { } initNet(); if (MOBILE && !TILT.on) toggleTilt(); } started = true; initAudio(); document.getElementById('start').style.display = 'none'; try { if (MOBILE && document.documentElement.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { }); } catch (e) { } playIntro(() => { P.x = TAV.x; P.z = TAV.z - 14; P.y = heightAt(P.x, P.z); P.face = Math.PI; }); if (!MOBILE) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } });
 
 // ---------------- post / quality
 let composer, bloom, heatPass, depthRT = null; const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false });
@@ -904,7 +928,7 @@ applyQ();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); applyQ(); });
 
 // ---------------- loop
-const clock = new THREE.Clock(); let acc = 0, bTick = 0, ready = false; document.getElementById('load').textContent = 'Arrivée du mage…'; loadHero().then(() => { initNet(); ready = true; document.getElementById('load').textContent = `${NS} blocs destructibles prêts`; });
+const clock = new THREE.Clock(); let acc = 0, bTick = 0, ready = false; document.getElementById('load').textContent = 'Arrivée du mage…'; loadHero().then(() => { if (!SITE) initNet(); ready = true; document.getElementById('load').textContent = `${NS} blocs destructibles prêts`; });
 function blockedAt(x, y, z) { for (const [ox, oz] of [[.3, .3], [-.3, .3], [.3, -.3], [-.3, -.3]]) for (const oy of [.55, 1.05, 1.6]) if (GRID.has(keyc(cell(x + ox), cell(y + oy), cell(z + oz)))) return true; return false; }
 function groundAt(x, y, z) { let g = heightAt(x, z); for (let cy = cell(y + .55); cy > cell(y) - 8; cy--) { const i = GRID.get(keyc(cell(x), cy, cell(z))); if (i !== undefined) { g = Math.max(g, PY[i] + S / 2); break; } } return g; }
 function updatePlayer(dt) { let fx = 0, fz = 0; if (keys.KeyW || keys.KeyZ || keys.ArrowUp) fz += 1; if (keys.KeyS || keys.ArrowDown) fz -= 1; if (keys.KeyA || keys.KeyQ || keys.ArrowLeft) fx -= 1; if (keys.KeyD || keys.ArrowRight) fx += 1;
