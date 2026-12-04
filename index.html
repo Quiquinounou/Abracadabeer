@@ -26,7 +26,7 @@ canvas{display:block;width:100%;height:100%}
 #count{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:min(280px,calc(100% - 120px));display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700}
 #count .row1{display:flex;gap:12px;align-items:baseline;opacity:.9}#count b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 #drk{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800}#drk span{width:170px;height:7px;border-radius:4px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.35);overflow:hidden}#drk i{display:block;height:100%;width:30%;background:linear-gradient(#ffd77a,#f08a24);transition:width .2s}
-#ecl{color:#ffd77a}#net{font-size:10.5px;font-weight:700;opacity:.7}#err{color:#ffb4a8;font-size:11px}
+#ecl{color:#ffd77a}#lvl{color:#fff}#lvl b{color:#ffd77a}.sp.lvl em{border-color:#fff;color:#fff}#net{font-size:10.5px;font-weight:700;opacity:.7}#err{color:#ffb4a8;font-size:11px}
 /* bouton menu (icône, en haut à droite) */
 #top{position:absolute;top:calc(4px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));display:flex;gap:2px;pointer-events:auto}
 .ib{width:44px;height:44px;border:0;padding:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));cursor:pointer}.ib svg{width:24px;height:24px;fill:currentColor}
@@ -118,7 +118,7 @@ body.look #bar,body.look #mob,body.look #cross,body.look #count,body.look #top,b
 <body>
 <div id="hud">
   <div id="cross"></div><div id="tags"></div>
-  <div id="count"><div id="drk">Ivresse <span><i></i></span></div><div class="row1"><span>Blocs <b id="cn">0</b></span><span id="ecl">Éclats <b id="ec">0</b></span></div><div id="net">Solo</div><div id="err"></div></div>
+  <div id="count"><div id="drk">Ivresse <span><i></i></span></div><div class="row1"><span>Blocs <b id="cn">0</b></span><span id="ecl">Éclats <b id="ec">0</b></span><span id="lvl"></span></div><div id="net">Solo</div><div id="err"></div></div>
   <div id="top"><button class="ib" id="pBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 5h18v2.4H3zm0 5.8h18v2.4H3zm0 5.8h18V19H3z"/></svg></button><button class="tb" id="rBtn">Réparer</button></div>
   <div id="name">Météore</div>
   <div id="timer" hidden></div><div id="board" hidden></div><div id="hpbar" hidden><div></div></div><div id="toast"></div><div id="lbx"><div></div><div></div></div><button class="tb" id="skip">Passer</button><div id="hurt"></div>
@@ -133,7 +133,7 @@ body.look #bar,body.look #mob,body.look #cross,body.look #count,body.look #top,b
       <button class="mt main" data-k="king"><svg viewBox="0 0 24 24"><path d="M2 7l5 4 5-7 5 7 5-4-2 11H4zm2 13h16v2H4z"/></svg>Roi du cercle<small>2 min · reste dans le cercle</small></button>
     </div>
     <div class="ms">Jeu libre</div>
-    <div class="mg"><button class="mt" id="mFree"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-2 14.5v-9l7 4.5z"/></svg>Casser librement<small>Sans règles, gagne des éclats</small></button><button class="mt" id="mLook"><svg viewBox="0 0 24 24"><path d="M12 1l3.2 7.8L12 10 8.8 8.8zM4 13c2.5-1.6 13.5-1.6 16 0l-1.5 2H5.5zm3 3.5c0 3 2.2 5.5 5 5.5s5-2.5 5-5.5z"/></svg>Mon sorcier<small>Robe, chapeau, barbe</small></button><button class="mt" id="mFix"><svg viewBox="0 0 24 24"><path d="M6 2h12v2c0 3-2 5-4.3 6 2.3 1 4.3 3 4.3 6v2h2v2H4v-2h2v-2c0-3 2-5 4.3-6C8 9 6 7 6 4V4H4V2zm2 2c0 2.5 1.8 4.5 4 5 2.2-.5 4-2.5 4-5z"/></svg>Remonter le temps<small>Tout se répare</small></button></div>
+    <div class="mg"><button class="mt" id="mFree"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-2 14.5v-9l7 4.5z"/></svg>Continuer<small>Ta tournée en cours</small></button><button class="mt" id="mTour"><svg viewBox="0 0 24 24"><path d="M5 6c0-1.7 1.4-3 3-3 .8-1 2-1.5 3.3-1.2C12.2.7 13.6.3 15 .9 16.7 1.6 17 3.6 16.4 5H17v2h1.5A3.5 3.5 0 0122 10.5v3A3.5 3.5 0 0118.5 17H17v3a2 2 0 01-2 2H7a2 2 0 01-2-2zm12 3v6h1.5c.8 0 1.5-.7 1.5-1.5v-3c0-.8-.7-1.5-1.5-1.5z"/></svg>Nouvelle tournée<small>Monde réparé, retour niveau 1</small></button><button class="mt" id="mLook"><svg viewBox="0 0 24 24"><path d="M12 1l3.2 7.8L12 10 8.8 8.8zM4 13c2.5-1.6 13.5-1.6 16 0l-1.5 2H5.5zm3 3.5c0 3 2.2 5.5 5 5.5s5-2.5 5-5.5z"/></svg>Mon sorcier<small>Robe, chapeau, barbe</small></button><button class="mt" id="mFix"><svg viewBox="0 0 24 24"><path d="M6 2h12v2c0 3-2 5-4.3 6 2.3 1 4.3 3 4.3 6v2h2v2H4v-2h2v-2c0-3 2-5 4.3-6C8 9 6 7 6 4V4H4V2zm2 2c0 2.5 1.8 4.5 4 5 2.2-.5 4-2.5 4-5z"/></svg>Remonter le temps<small>Tout se répare</small></button></div>
     <div class="ms">Réglages</div>
     <div class="mg g3"><button class="mt" id="mBtn"><svg viewBox="0 0 24 24"><path d="M9 3v11.6A3.5 3.5 0 1011 18V8h8v6.6a3.5 3.5 0 102 3.4V3z"/></svg><span>Musique</span></button><button class="mt" id="tBtn"><svg viewBox="0 0 24 24"><path d="M8 1h8a2 2 0 012 2v18a2 2 0 01-2 2H8a2 2 0 01-2-2V3a2 2 0 012-2zm0 3v15h8V4zm4 16.2a1 1 0 100 2 1 1 0 000-2z" transform="rotate(-18 12 12)"/></svg>Inclinaison</button><button class="mt" id="vBtn"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>Vue</button><button class="mt" id="qBtn"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 00-1.7-1L15 3h-4l-.3 2.9a7.5 7.5 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.3-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg>Qualité</button></div>
     <div class="ms" id="mRoomT">Salle</div>
@@ -220,7 +220,7 @@ const LAKE = { x: -66, z: -58, r: 24 };
 const FLATS = [
   { k: 'castle', x: 0, z: -48, r: 25 }, { k: 'mage', x: -50, z: -2, r: 8 }, { k: 'stones', x: 44, z: -14, r: 15 },
   { k: 'house', x: 16, z: 26, r: 7 }, { k: 'house', x: 34, z: 40, r: 7 }, { k: 'house', x: 6, z: 50, r: 7 }, { k: 'house', x: -14, z: 32, r: 7 }, { k: 'house', x: 40, z: 16, r: 7 }, { k: 'house', x: 22, z: 58, r: 7 },
-  { k: 'mill', x: -36, z: 44, r: 7 }, { k: 'spawn', x: 0, z: 78, r: 6 }, { k: 'pub', x: 0, z: 108, r: 12 }];
+  { k: 'mill', x: -36, z: 44, r: 7 }, { k: 'square', x: 20, z: 42, r: 8 }, { k: 'spawn', x: 0, z: 78, r: 6 }, { k: 'pub', x: 0, z: 108, r: 12 }];
 function baseH(x, z) { let h = fbm(x * .011 + 3, z * .011 + 7) * 11 - 4.5; const d = Math.max(Math.abs(x), Math.abs(z)) / 150; h += sstep(.62, 1, d) * 46 * (.6 + fbm(x * .03, z * .03)); return h; }
 for (const f of FLATS) f.h = Math.round(baseH(f.x, f.z));
 function genH(x, z) { let h = baseH(x, z); for (const f of FLATS) { const d = Math.hypot(x - f.x, z - f.z); h = lerp(f.h, h, sstep(f.r, f.r + 14, d)); } const ld = Math.hypot(x - LAKE.x, z - LAKE.z); h = lerp(Math.min(h, -5), h, sstep(LAKE.r * .45, LAKE.r, ld)); return h; }
@@ -270,20 +270,21 @@ function crater(x, z, R, depth, dirt = 1) { const Rr = R * 1.45; const i0 = clam
   for (let iz = j0; iz <= j1; iz++) for (let ix = i0; ix <= i1; ix++) { const i = iz * TN + ix, d = Math.hypot(-TS / 2 + ix * TST - x, -TS / 2 + iz * TST - z); if (d < R) { const f = 1 - (d / R) ** 2; H[i] -= depth * f * (.85 + Math.random() * .3); DIRT[i] = Math.min(1, DIRT[i] + f * 1.4 * dirt); } else if (d < Rr) { H[i] += depth * .18 * Math.sin((d - R) / (Rr - R) * Math.PI); DIRT[i] = Math.min(1, DIRT[i] + .4 * dirt); } }
   burnGrass(x, z, R * 1.15); terrainVisDirty = true; if (terrainDirtyT < 0) terrainDirtyT = 0; }
 
-// ---------------- blocks (everything destructible) — petits cubes de 50 cm
-const S = 0.5;
+// ---------------- blocks (everything destructible) — grille de 25 cm : gros cubes de 50 cm (2 cellules) et petits cubes de 25 cm
+const S = 0.25, SBIG = 0.5;
 const BL = []; const SKEY = new Set();
 const KIND = { stone: 0, wood: 1, leaf: 2, roof: 3, plaster: 4, crystal: 5, earth: 6, ice: 7 };
 const BURNS = [0, 1, 1, 1, 0, 0, 0, 0], DENS = [2.4, .8, .35, 1.4, 1.6, 2, 1.8, 1];
 const keyc = (x, y, z) => ((x + 1400) * 4096 + (y + 240)) * 4096 + (z + 1400);
-const cell = v => Math.floor(v / S);
+const cell = v => Math.floor(v / S), cellB = v => Math.floor(v / SBIG);
 let curS = 0; const STRUCTS = [];
-function newStruct() { curS = STRUCTS.length; STRUCTS.push({ blocks: [], body: null, dirty: false }); SKEY.clear(); }
-function put(cx, cy, cz, hex, kind, grounded, jit = .07) { const k = keyc(cx, cy, cz); if (SKEY.has(k)) return; SKEY.add(k); const c = new THREE.Color(hex); const l = 1 + (srnd() * 2 - 1) * jit; BL.push({ cx, cy, cz, r: Math.min(1, c.r * l), g: Math.min(1, c.g * l), b: Math.min(1, c.b * l), k: kind, s: curS, gr: grounded ? 1 : 0 }); }
+function newStruct(hard = 0) { curS = STRUCTS.length; STRUCTS.push({ blocks: [], body: null, dirty: false, hard }); SKEY.clear(); }
+function putF(cx, cy, cz, hex, kind, grounded, jit = .07, m = 1) { const k = keyc(cx, cy, cz); if (SKEY.has(k)) return; SKEY.add(k); const c = new THREE.Color(hex); const l = 1 + (srnd() * 2 - 1) * jit; BL.push({ cx, cy, cz, m, r: Math.min(1, c.r * l), g: Math.min(1, c.g * l), b: Math.min(1, c.b * l), k: kind, s: curS, gr: grounded ? 1 : 0 }); }
+const put = (cx, cy, cz, hex, kind, grounded, jit = .07) => putF(cx * 2, cy * 2, cz * 2, hex, kind, grounded, jit, 2);
 const C = { stone: 0x9b968c, stone2: 0x86817a, roofB: 0x3d5c9a, roofR: 0xa2412f, wood: 0x7a5232, plaster: 0xeadfc4, trunk: 0x5b3d25, mage: 0xb8b0c8, mageRoof: 0x5a3f9c, menhir: 0x8b8e86, crystal: 0x86f6ff, gold: 0xf2c14e };
-const base = f => [cell(f.x), Math.round(f.h / S), cell(f.z)];
+const base = f => [cellB(f.x), Math.round(f.h / SBIG), cellB(f.z)];
 function cone(P, x0, y0, z0, h0, levels, col, kind, step) { for (let L = 0; L < levels; L++) { const hs = Math.max(0, Math.round(h0 - L * step)); for (let x = -hs; x <= hs; x++) for (let z = -hs; z <= hs; z++) if (Math.abs(x) === hs || Math.abs(z) === hs || Math.abs(x) === hs - 1 || Math.abs(z) === hs - 1 || hs <= 1) P(x0 + x, y0 + L, z0 + z, col, kind); } }
-function castle(f) { const [bx, by, bz] = base(f); newStruct(); const P = (x, y, z, c, k = KIND.stone) => put(bx + x, by + y, bz + z, c, k, y === 0); const W = 22;
+function castle(f) { const [bx, by, bz] = base(f); newStruct(1); const P = (x, y, z, c, k = KIND.stone) => put(bx + x, by + y, bz + z, c, k, y === 0); const W = 22;
   const sc = (x, y, z) => ((x * 7 + y * 13 + z * 5) % 9 === 0 ? C.stone2 : C.stone);
   for (let y = 0; y < 11; y++) for (let x = -W; x <= W; x++) for (let z = -W; z <= W; z++) { const e = Math.abs(x) === W || Math.abs(z) === W, e2 = Math.abs(x) === W - 1 || Math.abs(z) === W - 1; if (!e && !(e2 && y < 9 && Math.abs(x) <= W - 1 && Math.abs(z) <= W - 1)) continue; if (z >= W - 1 && Math.abs(x) <= 3 && y <= 6) continue; P(x, y, z, sc(x, y, z)); }
   for (let x = -W; x <= W; x++) for (let z = -W; z <= W; z++) if ((Math.abs(x) === W || Math.abs(z) === W) && Math.floor((x + z + 100) / 2) % 2 === 0) { P(x, 11, z, C.stone); P(x, 12, z, C.stone); }
@@ -296,12 +297,12 @@ function castle(f) { const [bx, by, bz] = base(f); newStruct(); const P = (x, y,
   for (let x = -8; x <= 8; x++) for (let z = kz - 8; z <= kz + 8; z++) P(x, 13, z, C.wood, KIND.wood);
   cone((x, y, z, c, k) => P(x, y, z + kz, c, k), 0, 28, 0, 9, 10, C.roofR, KIND.roof, 1);
   for (let y = 38; y < 46; y++) P(0, y, kz, y === 45 ? C.gold : C.wood, KIND.wood); for (let k = 1; k <= 3; k++) for (let y = 42; y <= 44; y++) P(k, y, kz, 0xc0392b, KIND.wood); }
-function mageTower(f) { const [bx, by, bz] = base(f); newStruct(); const P = (x, y, z, c, k = KIND.stone) => put(bx + x, by + y, bz + z, c, k, y === 0);
+function mageTower(f) { const [bx, by, bz] = base(f); newStruct(1); const P = (x, y, z, c, k = KIND.stone) => put(bx + x, by + y, bz + z, c, k, y === 0);
   for (let y = 0; y < 36; y++) for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) { const d = Math.hypot(x, z); if (d > 6.6 || d < 5.2) continue; if (y > 3 && y % 9 >= 5 && y % 9 <= 6 && Math.abs(x) <= 1) continue; P(x, y, z, y % 9 === 0 ? 0x9d95b0 : C.mage); }
   for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const d = Math.hypot(x, z); if (d < 8.6) P(x, 36, z, 0x8f86a6); if (d > 7.4 && d < 8.6 && (x + z + 40) % 3 === 0) P(x, 37, z, 0x8f86a6); }
   for (let L = 0; L < 16; L++) { const r = 8.2 - L * .52; for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const d = Math.hypot(x, z); if (d < r + .5 && (d > r - 1.4 || L > 12)) P(x, 37 + L, z, C.mageRoof, KIND.roof); } }
   for (let y = 53; y < 57; y++) P(0, y, 0, C.crystal, KIND.crystal); }
-function menhirs(f) { const [bx, by, bz] = base(f); for (let i = 0; i < 11; i++) { newStruct(); const a = i / 11 * Math.PI * 2, x = bx + Math.round(Math.cos(a) * 24), z = bz + Math.round(Math.sin(a) * 24), h = 8 + (srnd() * 5 | 0); const alongX = Math.abs(Math.sin(a)) > .7;
+function menhirs(f) { const [bx, by, bz] = base(f); for (let i = 0; i < 11; i++) { newStruct(1); const a = i / 11 * Math.PI * 2, x = bx + Math.round(Math.cos(a) * 24), z = bz + Math.round(Math.sin(a) * 24), h = 8 + (srnd() * 5 | 0); const alongX = Math.abs(Math.sin(a)) > .7;
     for (let y = 0; y < h; y++) for (let w = 0; w < 3; w++) for (let t = 0; t < 2; t++) { if (y === h - 1 && (w === 0 || w === 2) && t === 0) continue; put(alongX ? x + w - 1 : x + t, by + y, alongX ? z + t : z + w - 1, C.menhir, KIND.stone, y === 0, .12); } }
   newStruct(); for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) for (let y = 0; y < 2; y++) if (y === 0 || (Math.abs(x) < 3 && Math.abs(z) < 3)) put(bx + x, by + y, bz + z, 0x6f726b, KIND.stone, y === 0);
   for (let y = 2; y < 6; y++) put(bx, by + y, bz, C.crystal, KIND.crystal, false); }
@@ -317,7 +318,7 @@ function mill(f) { newStruct(); const [bx, by, bz] = base(f); const P = (x, y, z
   P(0, 16, 5, C.wood, KIND.wood); P(0, 16, 6, C.wood, KIND.wood);
   for (let i = 1; i <= 14; i++) { P(i, 16, 6, C.wood, KIND.wood); P(-i, 16, 6, C.wood, KIND.wood); P(0, 16 + i, 6, C.wood, KIND.wood); if (16 - i >= 1) P(0, 16 - i, 6, C.wood, KIND.wood);
     if (i >= 3) for (let w = 1; w <= 2; w++) { P(i, 16 + w, 6, 0xf0e8d4, KIND.wood); P(-i, 16 - w, 6, 0xf0e8d4, KIND.wood); P(-w, 16 + i, 6, 0xf0e8d4, KIND.wood); if (16 - i >= 1) P(w, 16 - i, 6, 0xf0e8d4, KIND.wood); } } }
-function tree(x, z) { newStruct(); const X = cell(x), Z = cell(z), by = Math.floor(heightAt(x, z) / S) - 1; const pine = srnd() < .35; const th = pine ? 4 + (srnd() * 3 | 0) : 6 + (srnd() * 4 | 0);
+function tree(x, z) { newStruct(); const X = cellB(x), Z = cellB(z), by = Math.floor(heightAt(x, z) / SBIG) - 1; const pine = srnd() < .35; const th = pine ? 4 + (srnd() * 3 | 0) : 6 + (srnd() * 4 | 0);
   const leafC = pine ? 0x2f6b3a : [0x4f9a3a, 0x5fae45, 0x3f8a3a, 0x7cb342][(srnd() * 4) | 0];
   if (pine) { for (let y = 0; y < th + 8; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) put(X + a, by + y, Z + b, C.trunk, KIND.wood, y === 0);
     for (let L = 0; L < 12; L++) { const r = 4.6 - L * .38 + (L % 3 === 0 ? .6 : 0); for (let dx = -5; dx <= 6; dx++) for (let dz = -5; dz <= 6; dz++) { const d = Math.hypot(dx - .5, dz - .5); if (d < r && d > r - 1.6) put(X + dx, by + th + L, Z + dz, leafC, KIND.leaf, false, .1); } } }
@@ -337,13 +338,56 @@ function tavern(f) { newStruct(); const [bx, by, bz] = base(f); const P2 = (x, y
   for (const sx of [-10, 9]) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let y = 1; y <= 3; y++) P2(sx + a, y, 5 + b, y === 2 ? 0x2e2a26 : 0x6b4423, KIND.wood);
   for (let y = 1; y <= 5; y++) for (let z = -3; z <= 3; z++) for (let x = -W + 1; x <= -W + 2; x++) { if (y <= 2 && Math.abs(z) <= 1 && x === -W + 2) continue; P2(x, y, z, 0x7a746c, KIND.stone); } }
 
-castle(FLATS[0]); tavern(FLATS.find(f => f.k === 'pub')); mageTower(FLATS[1]); menhirs(FLATS[2]); FLATS.filter(f => f.k === 'house').forEach((f, i) => house(f, i % 2)); mill(FLATS.find(f => f.k === 'mill'));
+// ---------------- village en petits cubes de 25 cm
+const baseF = f => [cell(f.x), Math.round(f.h / S), cell(f.z)];
+function houseF(f, rot) { newStruct(); const [bx, by, bz] = baseF(f); const P = (x, y, z, c, k) => { const X = rot ? z : x, Z = rot ? x : z; putF(bx + X, by + y, bz + Z, c, k, y === 0, .05); };
+  const roofC = [C.roofR, 0x8a5a3c, C.roofB, 0x6b7f3a][(srnd() * 4) | 0], W = 12, D = 8, Hh = 10;
+  for (let x = -W + 1; x < W; x++) for (let z = -D + 1; z < D; z++) P(x, 0, z, (x + z + 40) % 4 === 0 ? 0x5e3e24 : 0x6e4a2c, KIND.wood);
+  for (let y = 0; y < Hh; y++) for (let x = -W; x <= W; x++) for (let z = -D; z <= D; z++) { if (Math.abs(x) !== W && Math.abs(z) !== D) continue;
+    if (z === D && Math.abs(x) <= 2 && y < 8) continue; const win = y >= 4 && y <= 6 && ((Math.abs(z) === D && Math.abs(x) >= 5 && Math.abs(x) <= 8) || (Math.abs(x) === W && Math.abs(z) <= 2)); if (win) { if (y === 5 && (Math.abs(x) === 6 || Math.abs(x) === 7 || Math.abs(z) === 0)) P(x, y, z, 0x4e321d, KIND.wood); continue; }
+    const beam = (Math.abs(x) === W && Math.abs(z) === D) || y === Hh - 1 || y === 0 || (Math.abs(z) === D && (x % 6 === 0)) || (Math.abs(x) === W && z % 4 === 0) || ((y + Math.abs(x) + Math.abs(z)) % 9 === 0 && y > 1 && y < 8 && (Math.abs(x) + y) % 2 === 0);
+    P(x, y, z, y < 2 ? C.stone2 : beam ? 0x4e321d : C.plaster, y < 2 ? KIND.stone : beam ? KIND.wood : KIND.plaster); }
+  for (let x = -W; x <= W; x++) if (Math.abs(x) >= 5 && Math.abs(x) <= 8) { P(x, 3, D + 1, 0x4e321d, KIND.wood); for (let k = 0; k < 2; k++) P(x, 4, D + 1, [0xe0457b, 0xf2c14e, 0xffffff][(x + 30) % 3], KIND.leaf); }
+  for (let y = Hh; y < Hh + D; y++) for (let z = -(D - 1 - (y - Hh)); z <= D - 1 - (y - Hh); z++) for (const x of [-W, W]) P(x, y, z, (z + y) % 5 === 0 ? 0x4e321d : C.plaster, KIND.plaster);
+  for (let k = 0; k <= D + 1; k++) for (let x = -W - 1; x <= W + 1; x++) { const z = D + 1 - k; P(x, Hh - 1 + k, z, (x + k) % 7 === 0 ? 0x3a2a20 : roofC, KIND.roof); P(x, Hh - 1 + k, -z, roofC, KIND.roof); }
+  for (let y = Hh + 2; y < Hh + 12; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) P(6 + a, y, -3 + b, 0x7d6e64, KIND.stone); }
+function fenceF(x0, z0, x1, z1) { newStruct(); const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(L / S)); let lastY = null;
+  for (let k = 0; k <= n; k++) { const t = k / n, x = cell(lerp(x0, x1, t)), z = cell(lerp(z0, z1, t)), by = Math.round(heightAt(lerp(x0, x1, t), lerp(z0, z1, t)) / S); const post = k % 6 === 0;
+    if (post) for (let y = 0; y < 5; y++) putF(x, by + y, z, y === 4 ? 0x8a6038 : 0x6b4426, KIND.wood, y === 0, .08); else for (const y of [2, 3]) putF(x, by + y, z, y === 3 ? 0x9a7048 : 0x8a6038, KIND.wood, false, .1); } }
+function barrelF(cx, cz, by, h = 4) { for (let y = 0; y < h; y++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (Math.abs(a) + Math.abs(b) === 2 && (y === 0 || y === h - 1)) continue; putF(cx + a, by + y, cz + b, y === 1 || y === h - 2 ? 0x3a3a3a : 0x8a5a2c, KIND.wood, y === 0, .1); } }
+function crateF(cx, cz, by, n = 3) { for (let y = 0; y < n; y++) for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const edge = (a === 0 || a === n - 1) + (b === 0 || b === n - 1) + (y === 0 || y === n - 1) >= 2; putF(cx + a, by + y, cz + b, edge ? 0x6b4426 : 0xa77c4a, KIND.wood, y === 0, .1); } }
+function cartF(x, z, rot) { newStruct(); const cx = cell(x), cz = cell(z), by = Math.round(heightAt(x, z) / S); const P = (a, y, b, c, k = KIND.wood) => { const X = rot ? b : a, Z = rot ? a : b; putF(cx + X, by + y, cz + Z, c, k, y === 0, .08); };
+  for (const sd of [-4, 4]) for (let a = -2; a <= 2; a++) for (let y = 0; y <= 4; y++) { const d = Math.hypot(a, y - 2); if ((d > 1.6 && d < 2.6) || d < .6 || (a === 0 || y === 2) && d < 2.6) P(a, y, sd, d > 1.6 ? 0x4e321d : 0x8a6038); }
+  for (let a = -5; a <= 4; a++) for (let b = -3; b <= 3; b++) P(a, 3, b, 0x9a7048); for (let a = -5; a <= 4; a++) for (const b of [-3, 3]) for (let y = 4; y <= 5; y++) P(a, y, b, 0x8a6038); for (let b = -3; b <= 3; b++) for (const a of [-5, 4]) for (let y = 4; y <= 5; y++) P(a, y, b, 0x8a6038);
+  for (let a = 5; a <= 11; a++) for (const b of [-2, 2]) P(a, 3, b, 0x6b4426); for (let a = -3; a <= 2; a++) for (let b = -2; b <= 2; b++) P(a, 4, b, (a + b) % 2 ? 0xd9a441 : 0xc89436, KIND.leaf); }
+function statueF(x, z) { newStruct(); const cx = cell(x), cz = cell(z), by = Math.round(heightAt(x, z) / S); const P = (a, y, b, c, k = KIND.stone) => putF(cx + a, by + y, cz + b, c, k, y === 0, .06); const st = 0xb9b4aa;
+  for (let y = 0; y < 4; y++) for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) if (y < 3 || (Math.abs(a) < 4 && Math.abs(b) < 4)) P(a, y, b, y === 3 ? 0x8d887f : 0x9b968c);
+  for (let y = 4; y < 16; y++) { const r = y < 12 ? 2.6 - (y - 4) * .18 : 1.2; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) if (Math.hypot(a, b) <= r) P(a, y, b, st); }
+  for (let y = 16; y < 19; y++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) P(a, y, b, st); for (let a = -1; a <= 1; a++) P(a, 16, 2, 0xe8e4da);
+  for (let L = 0; L < 7; L++) { const r = 3.4 - L * .5; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) if (Math.hypot(a, b) <= r && (L > 0 || Math.hypot(a, b) > 0)) P(a + (L > 4 ? 1 : 0), 19 + L, b, 0xa9a49a); }
+  for (let y = 4; y < 22; y++) P(4, y, 0, 0x9b968c); for (const [a, b] of [[4, -1], [4, 1], [5, 0], [3, 0]]) P(a, 22, b, 0x86f6ff, KIND.crystal); P(4, 23, 0, 0x86f6ff, KIND.crystal);
+  for (let y = 9; y < 11; y++) { P(3, y, 0, st); P(-3, y, 0, st); P(-3, y + 2, 0, st); } }
+function wellF(x, z) { newStruct(); const cx = cell(x), cz = cell(z), by = Math.round(heightAt(x, z) / S); const P = (a, y, b, c, k = KIND.stone) => putF(cx + a, by + y, cz + b, c, k, y === 0, .08);
+  for (let y = 0; y < 4; y++) for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const d = Math.hypot(a, b); if (d > 2.6 && d < 4.3) P(a, y, b, (a + b + y) % 3 === 0 ? C.stone2 : C.stone); }
+  for (const a of [-4, 4]) for (let y = 4; y < 11; y++) P(a, y, 0, 0x6b4426, KIND.wood); for (let a = -4; a <= 4; a++) P(a, 10, 0, 0x6b4426, KIND.wood);
+  for (let k = 0; k < 4; k++) for (let a = -5; a <= 5; a++) { P(a, 11 + k, 3 - k, 0xa2412f, KIND.roof); P(a, 11 + k, -3 + k, 0xa2412f, KIND.roof); } for (let y = 6; y < 10; y++) P(0, y, 0, 0x3a3a3a, KIND.wood); barrelF(cx, cz, by + 3, 2); }
+function stallF(x, z, rot, col) { newStruct(); const cx = cell(x), cz = cell(z), by = Math.round(heightAt(x, z) / S); const P = (a, y, b, c, k = KIND.wood) => { const X = rot ? b : a, Z = rot ? a : b; putF(cx + X, by + y, cz + Z, c, k, y === 0, .08); };
+  for (const a of [-6, 6]) for (const b of [-3, 3]) for (let y = 0; y < 10; y++) P(a, y, b, 0x6b4426); for (let a = -6; a <= 6; a++) for (let b = -3; b <= 3; b++) P(a, 4, b, 0x9a7048);
+  for (let a = -7; a <= 7; a++) for (let b = -4; b <= 4; b++) P(a, 10 + (b < -1 ? 0 : b > 1 ? 0 : 1), b, (a + 20) % 4 < 2 ? col : 0xf3ead8, KIND.leaf);
+  for (let a = -5; a <= 5; a += 2) P(a, 5, 0, [0xd33b2c, 0xf2c14e, 0x6aa84f][(a + 9) % 3], KIND.leaf); for (const a of [-4, 0, 4]) { P(a, 5, 2, 0xc8622c, KIND.leaf); P(a + 1, 5, 2, 0x6aa84f, KIND.leaf); } }
+function villageF() { const sq = FLATS.find(f => f.k === 'square'); statueF(sq.x, sq.z); wellF(sq.x + 6, sq.z - 5); stallF(sq.x - 5, sq.z + 5, 0, 0xc0392b); stallF(sq.x + 5.5, sq.z + 5.5, 1, 0x2f6fb0);
+  cartF(sq.x - 6, sq.z - 5, 1); newStruct(); for (const [dx, dz] of [[3.5, -6], [4.5, -6.2], [4, -7.1]]) barrelF(cell(sq.x + dx), cell(sq.z + dz), Math.round(heightAt(sq.x + dx, sq.z + dz) / S)); newStruct(); crateF(cell(sq.x - 7.5), cell(sq.z + 1), Math.round(heightAt(sq.x - 7.5, sq.z + 1) / S)); crateF(cell(sq.x - 7.5), cell(sq.z + 1), Math.round(heightAt(sq.x - 7.5, sq.z + 1) / S) + 3, 2);
+  for (const h of FLATS.filter(f => f.k === 'house')) { fenceF(h.x - 7, h.z + 6, h.x + 7, h.z + 6); fenceF(h.x + 7, h.z + 6, h.x + 7, h.z - 2); }
+  fenceF(-3, 60, -3, 74); fenceF(3, 60, 3, 74); cartF(-6, 70, 0); newStruct(); barrelF(cell(5), cell(76), Math.round(heightAt(5, 76) / S)); barrelF(cell(5.8), cell(76.4), Math.round(heightAt(5.8, 76.4) / S));
+  { const t = FLATS.find(f => f.k === 'pub'); newStruct(); for (const [dx, dz] of [[-6, -12], [-5.2, -12.4], [6, -12.5]]) barrelF(cell(t.x + dx), cell(t.z + dz), Math.round(heightAt(t.x + dx, t.z + dz) / S)); cartF(t.x + 11, t.z - 13, 1); } }
+
+castle(FLATS[0]); tavern(FLATS.find(f => f.k === 'pub')); mageTower(FLATS[1]); menhirs(FLATS[2]); FLATS.filter(f => f.k === 'house').forEach((f, i) => houseF(f, i % 2)); mill(FLATS.find(f => f.k === 'mill')); villageF();
 { const trees = []; let tries = 0; while (trees.length < TREE_N && tries++ < 6000) { let x, z; const r = srnd(); if (r < .3) { x = 72 + (srnd() - .5) * 60; z = 50 + (srnd() - .5) * 60; } else if (r < .5) { x = -84 + (srnd() - .5) * 40; z = 12 + (srnd() - .5) * 60; } else { x = srnd() * 230 - 115; z = srnd() * 230 - 115; }
     if (FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r + 5) || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 4 || genH(x, z) > 10 || trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 6)) continue; trees.push([x, z]); }
   trees.forEach(t => tree(t[0], t[1])); }
 const NS = BL.length, RUBN = MOBILE ? 300 : 600, N = NS + RUBN;
 const PX = new Float32Array(N), PY = new Float32Array(N), PZ = new Float32Array(N), QX = new Float32Array(N), QY = new Float32Array(N), QZ = new Float32Array(N), QW = new Float32Array(N).fill(1);
-const SZ = new Float32Array(N).fill(S), ST = new Uint8Array(N), KD = new Uint8Array(N), SI = new Int32Array(N), GRD = new Uint8Array(N), CX = new Int32Array(N), CY = new Int32Array(N), CZ = new Int32Array(N);
+const MM = new Uint8Array(N).fill(1), SZ = new Float32Array(N).fill(S), ST = new Uint8Array(N), KD = new Uint8Array(N), SI = new Int32Array(N), GRD = new Uint8Array(N), CX = new Int32Array(N), CY = new Int32Array(N), CZ = new Int32Array(N);
 const COL0 = new Float32Array(N * 3), BURN = new Float32Array(N), ICED = new Uint8Array(N), DYNP = new Int32Array(N).fill(-1), STAMP = new Int32Array(N);
 const BODY = new Array(N).fill(null), COLL = new Array(N).fill(null), RW = new Array(N).fill(null);
 // ST: 0 intact, 1 dynamic, 2 rest, 3 rewinding, 4 hidden(rubble)
@@ -353,8 +397,10 @@ const blockMat = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, 
   const e = g.createLinearGradient(0, 0, 64, 0); g.strokeStyle = 'rgba(60,50,40,.55)'; g.lineWidth = 5; g.strokeRect(0, 0, 64, 64); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.strokeRect(4, 4, 56, 56); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })() });
 const blocks = new THREE.InstancedMesh(boxGeo, blockMat, N); blocks.castShadow = true; blocks.receiveShadow = true; blocks.frustumCulled = false;
 const _c = new THREE.Color();
-for (let i = 0; i < NS; i++) { const b = BL[i]; PX[i] = (b.cx + .5) * S; PY[i] = (b.cy + .5) * S; PZ[i] = (b.cz + .5) * S; KD[i] = b.k; SI[i] = b.s; GRD[i] = b.gr; CX[i] = b.cx; CY[i] = b.cy; CZ[i] = b.cz; COL0[i * 3] = b.r; COL0[i * 3 + 1] = b.g; COL0[i * 3 + 2] = b.b; STRUCTS[b.s].blocks.push(i); }
+for (let i = 0; i < NS; i++) { const b = BL[i]; MM[i] = b.m; SZ[i] = b.m * S; PX[i] = (b.cx + b.m / 2) * S; PY[i] = (b.cy + b.m / 2) * S; PZ[i] = (b.cz + b.m / 2) * S; KD[i] = b.k; SI[i] = b.s; GRD[i] = b.gr; CX[i] = b.cx; CY[i] = b.cy; CZ[i] = b.cz; COL0[i * 3] = b.r; COL0[i * 3 + 1] = b.g; COL0[i * 3 + 2] = b.b; STRUCTS[b.s].blocks.push(i); }
 for (let i = NS; i < N; i++) { ST[i] = 4; KD[i] = KIND.earth; SI[i] = -1; }
+// résistance : force d'impulsion minimale pour arracher un bloc intact (bois 0, pierre 14, château/tour/menhirs 30)
+const RESI = new Float32Array(N); for (let i = 0; i < NS; i++) { const k = KD[i]; RESI[i] = k === KIND.stone ? (STRUCTS[SI[i]].hard ? 30 : 14) : k === KIND.crystal ? 10 : k === KIND.plaster ? 8 : k === KIND.wood ? 7 : k === KIND.roof ? 6 : 0; }
 const OX = PX.slice(), OY = PY.slice(), OZ = PZ.slice();
 const MOVE_CAP = MOBILE ? 2400 : 5200; const movers = new THREE.InstancedMesh(boxGeo, blockMat, MOVE_CAP); movers.castShadow = movers.receiveShadow = true; movers.frustumCulled = false; movers.count = 0; movers.instanceMatrix.setUsage(THREE.DynamicDrawUsage); movers.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(movers);
 const CC = new Float32Array(N * 3); let sMin = 1e9, sMax = -1, cMin = 1e9, cMax = -1, mCol = false;
@@ -385,7 +431,8 @@ function chunkTick(dt, full) { chNow += dt; for (let n = 0; n < dyn.length; n++)
   if (full) for (const [k, e] of CHA) if (chNow - e.t > 3) { const ch = CH.get(k); if (ch) { for (const col of ch) world.removeCollider(col, false); CH.delete(k); } CHA.delete(k); } }
 let chT = 0;
 const RESTQ = []; const REST_CAP = MOBILE ? 400 : 1400;
-function addIntact(i) { GRID.set(keyc(CX[i], CY[i], CZ[i]), i); ST[i] = 0; markCh(i, 1); }
+function cellsOf(i, f) { const m = MM[i]; if (m === 1) { f(keyc(CX[i], CY[i], CZ[i])); return; } for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) for (let c = 0; c < m; c++) f(keyc(CX[i] + a, CY[i] + b, CZ[i] + c)); }
+function addIntact(i) { cellsOf(i, k => GRID.set(k, i)); ST[i] = 0; markCh(i, 1); }
 for (let i = 0; i < NS; i++) addIntact(i); chDirty.clear();
 let destroyed = 0; const cnEl = document.getElementById('cn');
 
@@ -395,13 +442,17 @@ function makeDyn(i, vx, vy, vz) { const h = SZ[i] / 2; const b = world.createRig
 function dropDyn(i) { const p = DYNP[i]; const last = dyn.pop(); if (last !== i) { dyn[p] = last; DYNP[last] = p; slotCol(last); setM(last); } DYNP[i] = -1; world.removeRigidBody(BODY[i]); BODY[i] = null; COLL[i] = null; }
 function toRest(i) { const b = BODY[i]; const t = b.translation(), r = b.rotation(); PX[i] = t.x; PY[i] = t.y; PZ[i] = t.z; QX[i] = r.x; QY[i] = r.y; QZ[i] = r.z; QW[i] = r.w; dropDyn(i); const h = SZ[i] / 2;
   COLL[i] = world.createCollider(RAPIER.ColliderDesc.cuboid(h, h, h).setTranslation(t.x, t.y, t.z).setRotation(r).setFriction(.8), restBody); ST[i] = 2; setM(i); RESTQ.push(i); while (RESTQ.length > REST_CAP) { const j = RESTQ.shift(); if (ST[j] === 2 && COLL[j]) { world.removeCollider(COLL[j], false); COLL[j] = null; } } }
-function push(i, vx, vy, vz) { // release / wake / add velocity
-  const s = ST[i];
-  if (s === 0) { GRID.delete(keyc(CX[i], CY[i], CZ[i])); markCh(i, -1); STRUCTS[SI[i]].dirty = true; STRUCTS[SI[i]].own = OWN; if (OWN === 'me') myBroken++; makeDyn(i, vx, vy, vz); destroyed++; }
+function push(i, vx, vy, vz, force = false) { // release / wake / add velocity
+  const s = ST[i]; if (s === 0 && !force && RESI[i] > 0 && vx * vx + vy * vy + vz * vz < RESI[i] * RESI[i]) { if (Math.random() < .04) chip(i); return; }
+  if (s === 0) { cellsOf(i, k => GRID.delete(k)); markCh(i, -1); STRUCTS[SI[i]].dirty = true; STRUCTS[SI[i]].own = OWN; if (OWN === 'me') myBroken++; makeDyn(i, vx, vy, vz); destroyed++; shatter(i, vx, vy, vz); }
   else if (s === 2) { if (COLL[i]) world.removeCollider(COLL[i], true); COLL[i] = null; makeDyn(i, vx, vy, vz); }
   else if (s === 1) { const b = BODY[i], v = b.linvel(); b.setLinvel({ x: v.x + vx, y: v.y + vy, z: v.z + vz }, true); }
 }
-let rubNext = NS;
+let rubNext = NS, shT = 0, shN = 0;
+function chip(i) { const now = performance.now(); if (now - shT > 100) { shT = now; shN = 0; } if (shN >= (MOBILE ? 14 : 30)) return; shN++; rubble(PX[i] + rnd(-.3, .3), PY[i] + rnd(-.1, .3), PZ[i] + rnd(-.3, .3), rnd(-3, 3), rnd(2, 6), rnd(-3, 3), rnd(.07, .12), COL0[i * 3], COL0[i * 3 + 1], COL0[i * 3 + 2], KD[i]); }
+// éclatement : un gros cube projeté fort lâche des éclats de 10-15 cm de sa couleur (simples débris, pas de grille)
+function shatter(i, vx, vy, vz) { if (MM[i] < 2 || vx * vx + vy * vy + vz * vz < 60) return; const now = performance.now(); if (now - shT > 100) { shT = now; shN = 0; } if (shN >= (MOBILE ? 14 : 30)) return; const n = 2 + (Math.random() * 3 | 0); shN += n;
+  for (let k = 0; k < n; k++) { const q = rnd(.75, 1.1); rubble(PX[i] + rnd(-.2, .2), PY[i] + rnd(-.2, .2), PZ[i] + rnd(-.2, .2), vx * rnd(.6, 1.3) + rnd(-3, 3), vy * rnd(.6, 1.2) + rnd(0, 3), vz * rnd(.6, 1.3) + rnd(-3, 3), rnd(.1, .17), Math.min(1, COL0[i * 3] * q), Math.min(1, COL0[i * 3 + 1] * q), Math.min(1, COL0[i * 3 + 2] * q), KD[i]); } }
 function rubble(x, y, z, vx, vy, vz, size, r, g, b, kind = KIND.earth) { const i = rubNext; rubNext = rubNext + 1 >= N ? NS : rubNext + 1; if (ST[i] === 1) dropDyn(i); else if (ST[i] === 2) { if (COLL[i]) world.removeCollider(COLL[i], true); COLL[i] = null; } else if (ST[i] === 3) return;
   PX[i] = x; PY[i] = y; PZ[i] = z; _q.setFromEuler(new THREE.Euler(rnd(0, 6), rnd(0, 6), rnd(0, 6))); QX[i] = _q.x; QY[i] = _q.y; QZ[i] = _q.z; QW[i] = _q.w; SZ[i] = size; KD[i] = kind; COL0[i * 3] = r; COL0[i * 3 + 1] = g; COL0[i * 3 + 2] = b; setCol(i, r, g, b); ICED[i] = 0; BURN[i] = 0; makeDyn(i, vx, vy, vz); }
 function burn(i) { if (BURNS[KD[i]] && BURN[i] <= 0 && !ICED[i] && burning.length < (MOBILE ? 90 : 170)) { BURN[i] = rnd(4, 8); burning.push(i); } }
@@ -411,9 +462,11 @@ function ice(i) { if (!ICED[i]) { ICED[i] = 1; setCol(i, .72, .9, 1); BURN[i] = 
 let structT = 0;
 let stampN = 1;
 function checkStructs() { for (const s of STRUCTS) { if (!s.dirty) continue; s.dirty = false; OWN = s.own || 'me'; stampN++; const q = []; for (const i of s.blocks) if (ST[i] === 0 && GRD[i]) { STAMP[i] = stampN; q.push(i); }
-    let h = 0; while (h < q.length) { const i = q[h++]; const x = CX[i], y = CY[i], z = CZ[i];
-      for (let n = 0; n < 6; n++) { const j = GRID.get(keyc(x + (n === 0) - (n === 1), y + (n === 2) - (n === 3), z + (n === 4) - (n === 5))); if (j !== undefined && SI[j] === SI[i] && STAMP[j] !== stampN) { STAMP[j] = stampN; q.push(j); } } }
-    for (const i of s.blocks) if (ST[i] === 0 && STAMP[i] !== stampN) push(i, rnd(-.4, .4), rnd(-1, 0), rnd(-.4, .4)); } }
+    let h = 0; while (h < q.length) { const i = q[h++]; const x = CX[i], y = CY[i], z = CZ[i], m = MM[i];
+      const vis = j => { if (j !== undefined && SI[j] === SI[i] && STAMP[j] !== stampN) { STAMP[j] = stampN; q.push(j); } };
+      if (m === 1) { for (let n = 0; n < 6; n++) vis(GRID.get(keyc(x + (n === 0) - (n === 1), y + (n === 2) - (n === 3), z + (n === 4) - (n === 5)))); }
+      else for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) { vis(GRID.get(keyc(x - 1, y + a, z + b))); vis(GRID.get(keyc(x + m, y + a, z + b))); vis(GRID.get(keyc(x + a, y - 1, z + b))); vis(GRID.get(keyc(x + a, y + m, z + b))); vis(GRID.get(keyc(x + a, y + b, z - 1))); vis(GRID.get(keyc(x + a, y + b, z + m))); } }
+    for (const i of s.blocks) if (ST[i] === 0 && STAMP[i] !== stampN) push(i, rnd(-.4, .4), rnd(-1, 0), rnd(-.4, .4), true); } }
 
 // ---------------- particles
 const swirls = [];
@@ -452,7 +505,7 @@ const PSPD = new Float32Array(N); let impT = 0;
 function debrisFx(dt) { impT -= dt; let trails = 0, imps = 0; const tmax = MOBILE ? 10 : 24; for (let k = 0; k < dyn.length; k++) { const i = dyn[k], b = BODY[i]; if (b.isSleeping()) { PSPD[i] = 0; continue; } const v = b.linvel(), sp = Math.hypot(v.x, v.y, v.z);
     if (sp > 11 && trails < tmax && Math.random() < .35) { trails++; SMK.spawn(PX[i], PY[i], PZ[i], v.x * .05, v.y * .05 + .5, v.z * .05, rnd(1.2, 2.2), SZ[i] * .8, SZ[i] * 3.5, BURN[i] > 0 ? [.15, .14, .13] : COLS.dust0, BURN[i] > 0 ? [.45, .44, .43] : COLS.dust1, .45, 1); }
     if (G.k === 'duel' && sp > 9 && P.inv <= 0) { const ddx = PX[i] - P.x, ddy = PY[i] - P.y - 1, ddz = PZ[i] - P.z; if (ddx * ddx + ddy * ddy + ddz * ddz < 1.4) { hurt(sp * .45, P.lastByT > 0 ? P.lastBy : null); P.vx += v.x * .25; P.vz += v.z * .25; P.inv = Math.max(P.inv, .25); } }
-    const p = PSPD[i]; if (p > 6.5 && sp < p * .45 && imps < 6) { imps++; SMK.spawn(PX[i], PY[i] - SZ[i] * .3, PZ[i], rnd(-1, 1), rnd(.5, 1.5), rnd(-1, 1), rnd(1.2, 2), SZ[i], SZ[i] * 4, COLS.dust0, COLS.dust1, .5, 1.4); if (impT <= 0) { impT = .035; smp(BURNS[KD[i]] ? S_WOOD : S_STONE, Math.min(.5, p / 30) * (SZ[i] / S), 0, rnd(.85, 1.2) / Math.sqrt(SZ[i] / S), PX[i], PZ[i]); } }
+    const p = PSPD[i]; if (p > 6.5 && sp < p * .45 && imps < 6) { imps++; SMK.spawn(PX[i], PY[i] - SZ[i] * .3, PZ[i], rnd(-1, 1), rnd(.5, 1.5), rnd(-1, 1), rnd(1.2, 2), SZ[i], SZ[i] * 4, COLS.dust0, COLS.dust1, .5, 1.4); if (impT <= 0) { impT = .035; smp(BURNS[KD[i]] ? S_WOOD : S_STONE, Math.min(.5, p / 30) * (SZ[i] / SBIG), 0, rnd(.85, 1.2) / Math.sqrt(SZ[i] / SBIG), PX[i], PZ[i]); } }
     PSPD[i] = sp; } }
 function smolderTick(dt) { for (let k = SMOL.length - 1; k >= 0; k--) { const s = SMOL[k]; s.t += dt; s.acc += dt; const f = 1 - s.t / s.dur; if (f <= 0) { SMOL.splice(k, 1); continue; }
     if (s.acc > (QUAL ? .14 : .28)) { s.acc = 0; SMK.spawn(s.x + rnd(-.6, .6), s.y + rnd(0, .5), s.z + rnd(-.6, .6), rnd(-.3, .3), rnd(1.6, 2.6) * s.big, rnd(-.3, .3), rnd(7, 10), 2.2 * s.big, rnd(8, 11) * s.big, [.2, .19, .18], [.58, .57, .56], .42 * Math.min(1, f * 3), .25, -.25);
@@ -668,7 +721,7 @@ function ray(o, d, maxT = 260, t0 = .8) { const step = .2; for (let t = t0; t < 
     if (y < heightAt(x, z)) { let a = t - step, b = t; for (let j = 0; j < 7; j++) { const m = (a + b) / 2; if (o.y + d.y * m < heightAt(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; } const X = o.x + d.x * b, Z = o.z + d.z * b; return { hit: true, x: X, y: heightAt(X, Z), z: Z, t: b, ground: true }; } if (y < -30) break; }
   return { hit: false, x: o.x + d.x * maxT, y: o.y + d.y * maxT, z: o.z + d.z * maxT, t: maxT }; }
 function aim() { camera.getWorldDirection(camDir); return ray(camera.position, camDir, 260, CAMT); }
-function topAt(x, z) { const h = heightAt(x, z); for (let y = cell(h) + 130; y >= cell(h); y--) if (GRID.has(keyc(cell(x), y, cell(z)))) return (y + 1) * S; return h; }
+function topAt(x, z) { const h = heightAt(x, z); for (let y = cell(h) + 260; y >= cell(h); y--) if (GRID.has(keyc(cell(x), y, cell(z)))) return (y + 1) * S; return h; }
 const marker = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); marker.rotation.x = -Math.PI / 2; scene.add(marker);
 
 // ---------------- shared FX meshes
@@ -722,6 +775,14 @@ const SPELLS = [
   { id: 'nova', name: 'Onde de choc', col: 0x7dffc4, cd: 2, ic: '<circle cx="15" cy="15" r="3.5" fill="#fff"/><circle cx="15" cy="15" r="8" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="15" r="13" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>' },
   { id: 'time', name: 'Temps', col: 0x7fb6ff, cd: 3, ic: '<path d="M6 2h18M6 28h18M8 2c0 9 14 9 14 13S8 19 8 28M22 2c0 9-14 9-14 13s14 4 14 13" fill="none" stroke="#fff" stroke-width="2.3"/>' }];
 let cur = 0; const cdLeft = SPELLS.map(() => 0);
+// ---------------- tournée : la puissance monte avec les chopes bues pendant la partie
+const TOUR = { n: 0, lv: 1 }; const LVN = [0, 0, 3, 7, 12], LVP = [0, .45, .7, .95, 1.2];
+const SPELL_LV = { meteor: 1, blade: 1, ice: 1, barrel: 1, time: 1, tornado: 2, geyser: 2, chain: 2, quake: 2, storm: 3, beam: 3, nova: 3, sing: 3, arma: 4 };
+const RANKN = { meteor: ['Rot de feu', 'Boule de feu', 'Météore', 'Météore géant'], blade: ['Coup de bâton', 'Lame', 'Lame céleste', 'Lame céleste'], ice: ['Glaçon', 'Stalagmites', 'Glacier', 'Glacier'], barrel: ['Chopine', 'Tonnelet', 'Tonneau de bière', 'Fût géant'] };
+const levelOK = id => (SPELL_LV[id] || 1) <= TOUR.lv; const spName = i => { const r = RANKN[SPELLS[i].id]; return r ? r[TOUR.lv - 1] : SPELLS[i].name; };
+function tourUI() { const el = document.getElementById('lvl'); if (!el) return; const nx = LVN[TOUR.lv + 1]; el.innerHTML = `Niv. <b>${TOUR.lv}</b>` + (nx ? ` · ${TOUR.n}/${nx} 🍺` : ' · MAX'); }
+function newTour(quiet) { TOUR.n = 0; TOUR.lv = 1; if (!levelOK(SPELLS[cur].id)) select(0); if (MIX.on) toggleMix(); refreshBar(); tourUI(); if (!quiet) toast('Nouvelle tournée : retour au niveau 1', 1.6); }
+function drinkTour() { TOUR.n++; let lv = 1; for (let k = 4; k >= 1; k--) if (TOUR.n >= LVN[k]) { lv = k; break; } if (lv > TOUR.lv) { TOUR.lv = lv; const news = SPELLS.filter(sp => SPELL_LV[sp.id] === lv).map(sp => sp.name); refreshBar(); setTimeout(() => toast(`NIVEAU ${lv} !` + (news.length ? ` Nouveaux sorts : ${news.join(', ')}` : ' Sorts plus puissants'), 2.8), 1300); flash(P.x, P.y + 2, P.z, 0xffd77a, 40, 30, 3); burst(P.x, P.y + 1, P.z, 60, 8, .9, .5, .1, [1, .95, .7], [1, .6, .1], { drag: 2 }); smp(['n_arcane0', 'n_arcane1'], .8); } tourUI(); }
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 
 let CPOW = 1; function castMeteor(tx, ty, tz, sc = CPOW, delay = 0) { const dx = CASTER.dir.x, dz = CASTER.dir.z, l = Math.hypot(dx, dz) || 1; const sx = tx - dx / l * 60 * sc + rnd(-10, 10), sy = ty + 120 + rnd(0, 20), sz = tz - dz / l * 60 * sc + rnd(-10, 10);
@@ -730,7 +791,7 @@ let CPOW = 1; function castMeteor(tx, ty, tz, sc = CPOW, delay = 0) { const dx =
   EFX.push({ u(dt) { t += dt; if (t < 0) return true; if (!started) { started = true; m.visible = true; if (!smp('e_fire_launch_01', .7 * distV(tx, tz))) SFX.whoosh(.6); rune(sx, sy - 3, sz, 9 * sc, 0xff7a2a, .9, { sky: true, spin: 3 }); } const u = Math.min(1, t / dur), e = u ** 1.5; m.position.set(lerp(sx, tx, e), lerp(sy, ty, e), lerp(sz, tz, e)); m.rotation.x += dt * 5; m.rotation.y += dt * 3;
       for (let k = 0; k < 6; k++) FXP.spawn(m.position.x + rnd(-1, 1) * sc, m.position.y + rnd(-1, 1) * sc, m.position.z + rnd(-1, 1) * sc, rnd(-2, 2), rnd(0, 4), rnd(-2, 2), rnd(.4, .8), 3.2 * sc, 1.4 * sc, [1, .95, .7], [.6, .12, .02], 1, 1, 0, -1, 1); for (let k = 0; k < 4; k++) FXP.spawn(m.position.x, m.position.y, m.position.z, rnd(-8, 8), rnd(-8, 8), rnd(-8, 8), rnd(.3, .6), .25, .1, COLS.spark0, COLS.spark1, 1, .5, 8);
       for (let k = 0; k < 2; k++) SMK.spawn(m.position.x + rnd(-1, 1), m.position.y, m.position.z + rnd(-1, 1), rnd(-1, 1), rnd(0, 2), rnd(-1, 1), rnd(2.5, 4), 2.5 * sc, 9 * sc, [.18, .16, .15], [.5, .48, .46], .6, .4);
-      if (u >= 1) { m.geometry.dispose(); kill(m); explosion(tx, ty, tz, 11 * sc, sc); return false; } return true; } }); }
+      if (u >= 1) { m.geometry.dispose(); kill(m); explosion(tx, ty, tz, 11 * Math.pow(sc, 1.6), sc); return false; } return true; } }); }
 
 function castSing(tx, ty, tz) { const c = new V3(tx, Math.max(ty, heightAt(tx, tz)) + 7, tz); const st = CASTER.tip.clone(); const core = tempMesh(sphGeo, new THREE.MeshBasicMaterial({ color: 0x000000 }), st.x, st.y, st.z);
   const disk = tempMesh(ringGeo, addMat(0xb36bff, .85), st.x, st.y, st.z); const disk2 = tempMesh(new THREE.RingGeometry(.4, 1, 64), addMat(0xffffff, .5), st.x, st.y, st.z); const halo = tempMesh(sphGeo, addMat(0x7a2cff, .25), st.x, st.y, st.z);
@@ -859,14 +920,14 @@ const mixKey = (a, b) => [SPELLS[a].id, SPELLS[b].id].sort().join('+'); const mi
 function mixUI() { mixB.classList.toggle('on', MIX.on); spEls.forEach((e, j) => e.classList.toggle('mx', MIX.on && (j === MIX.a || j === MIX.b))); const full = MIX.on && MIX.a >= 0 && MIX.b >= 0;
   castBtn.innerHTML = full ? `<svg viewBox="0 0 30 30" style="position:absolute;width:30px;height:30px;transform:translate(-9px,-7px)">${SPELLS[MIX.a].ic}</svg><svg viewBox="0 0 30 30" style="position:absolute;width:30px;height:30px;transform:translate(9px,7px)">${SPELLS[MIX.b].ic}</svg>` : `<svg viewBox="0 0 30 30">${SPELLS[cur].ic}</svg>`;
   if (full) { const c = new THREE.Color(SPELLS[MIX.a].col).lerp(new THREE.Color(SPELLS[MIX.b].col), .5), col = '#' + c.getHexString(); document.documentElement.style.setProperty('--c', col); nameEl.textContent = '⚗ ' + mixName(MIX.a, MIX.b); nameEl.style.setProperty('--c', col); nameEl.style.opacity = 1; nameT = 1.8; } }
-function toggleMix() { MIX.on = !MIX.on; MIX.a = MIX.on ? cur : -1; MIX.b = -1; if (MIX.on && NOMIX.includes(SPELLS[cur].id)) MIX.a = -1; toast(MIX.on ? 'Mélange : touche un 2e sort' : 'Mélange annulé', 1.4); mixUI(); }
+function toggleMix() { if (!MIX.on && TOUR.lv < 2) { toast('Le mélange s’ouvre au niveau 2 🍺', 1.6); return; } MIX.on = !MIX.on; MIX.a = MIX.on ? cur : -1; MIX.b = -1; if (MIX.on && NOMIX.includes(SPELLS[cur].id)) MIX.a = -1; toast(MIX.on ? 'Mélange : touche un 2e sort' : 'Mélange annulé', 1.4); mixUI(); }
 function mixPick(i) { if (NOMIX.includes(SPELLS[i].id)) { toast(SPELLS[i].name + ' ne se mélange pas', 1.4); return false; } if (MIX.a < 0 || MIX.b >= 0 || i === MIX.a) { MIX.a = i; MIX.b = -1; if (i !== cur) return true; toast('Touche un 2e sort', 1.2); } else { MIX.b = i; const n = mixName(MIX.a, MIX.b); toast((RECIPES[mixKey(MIX.a, MIX.b)] ? 'Recette secrète : ' : 'Mélange : ') + n, 1.6); } mixUI(); return true; }
 function castMix() { const a = MIX.a, b = MIX.b; if (P.dead > 0 || TIME) return; if (cdLeft[a] > 0 || cdLeft[b] > 0) return; const rec = !!RECIPES[mixKey(a, b)]; const cd = Math.max(SPELLS[a].cd, SPELLS[b].cd) * 1.3 + .6; cdLeft[a] = cdLeft[b] = cd;
   const h = aim(); const c = new THREE.Color(SPELLS[a].col).lerp(new THREE.Color(SPELLS[b].col), .5).getHex(); rune(h.x, h.y + .15, h.z, 8, c, 1.4, { spin: 3 }); flash(h.x, h.y + 3, h.z, c, 25, 40, 4); nameEl.style.opacity = 1; nameT = 1.4; smp(['n_arcane0', 'n_arcane1'], .7);
   const keep = cur; MIXPOW = rec ? 1.3 : 1.12; FORCE_H = h; cur = a; doCast(true); FORCE_H = null; cur = keep; MIXPOW = 1;
   setTimeout(() => { if (P.dead > 0) return; const k2 = cur; MIXPOW = rec ? 1.3 : 1.12; FORCE_H = h; cur = b; doCast(true); FORCE_H = null; cur = k2; MIXPOW = 1; }, 220); }
-function doCast(start) { if (start && !FORCE_H && MIX.on && MIX.a >= 0 && MIX.b >= 0) { castMix(); return; } const sp = SPELLS[cur]; if (!start) { if (sp.hold && beaming) { beaming = false; P.faceT = 0; P.castKind = ''; me && me.endHold(); if (beamSnd) { beamSnd.stop(); beamSnd = null; } } return; } if (TIME && sp.id !== 'time') return; if (!FORCE_H && (cdLeft[cur] > 0 || P.dead > 0 || !unlocked(sp.id))) return; if (sp.id === 'time' && G.k && !G.over) { toast('Pas de retour dans le temps pendant une partie'); return; }
-  if (!FORCE_H) cdLeft[cur] = sp.cd; castKick = 1; const h = FORCE_H ? Object.assign({}, FORCE_H) : aim(); CPOW = (.85 + .6 * P.dk) * MIXPOW; if (P.hic > 0) { h.x += rnd(-6, 6); h.z += rnd(-6, 6); toast('*hic* … raté !', 1); } CASTER.x = P.x; CASTER.y = P.y; CASTER.z = P.z; CASTER.dir.copy(camDir); tipPos(CASTER.tip); if (sp.id !== 'beam' && sp.id !== 'quake') sendCast(cur, h); castSound(sp.id, P.x, P.z); const tp = tipPos(new V3()); burst(tp.x, tp.y, tp.z, 18, 3, .4, .4, .1, [1, 1, 1], new THREE.Color(sp.col).toArray(), { drag: 3 });
+function doCast(start) { if (start && !FORCE_H && MIX.on && MIX.a >= 0 && MIX.b >= 0) { castMix(); return; } const sp = SPELLS[cur]; if (!start) { if (sp.hold && beaming) { beaming = false; P.faceT = 0; P.castKind = ''; me && me.endHold(); if (beamSnd) { beamSnd.stop(); beamSnd = null; } } return; } if (TIME && sp.id !== 'time') return; if (!FORCE_H && (cdLeft[cur] > 0 || P.dead > 0 || !unlocked(sp.id) || !levelOK(sp.id))) return; if (sp.id === 'time' && G.k && !G.over) { toast('Pas de retour dans le temps pendant une partie'); return; }
+  if (!FORCE_H) cdLeft[cur] = sp.cd; castKick = 1; const h = FORCE_H ? Object.assign({}, FORCE_H) : aim(); CPOW = (.85 + .6 * P.dk) * MIXPOW * LVP[TOUR.lv]; if (P.hic > 0) { h.x += rnd(-6, 6); h.z += rnd(-6, 6); toast('*hic* … raté !', 1); } CASTER.x = P.x; CASTER.y = P.y; CASTER.z = P.z; CASTER.dir.copy(camDir); tipPos(CASTER.tip); if (sp.id !== 'beam' && sp.id !== 'quake') sendCast(cur, h); castSound(sp.id, P.x, P.z); const tp = tipPos(new V3()); burst(tp.x, tp.y, tp.z, 18, 3, .4, .4, .1, [1, 1, 1], new THREE.Color(sp.col).toArray(), { drag: 3 });
   const gx = P.x, gz = P.z, gy = groundAt(P.x, P.y, P.z) + .06;
   switch (sp.id) { case 'meteor': heroCast('shoot'); castMeteor(h.x, h.y, h.z); break; case 'sing': heroCast('raise'); levitate(1.4, sp.col); castSing(h.x, h.y, h.z); SFX.whoosh(.5); break; case 'tornado': heroCast('shoot'); rune(h.x, h.y + .1, h.z, 6, sp.col, 1.3); castTornado(h.x, h.y, h.z); SFX.whoosh(.7); break;
     case 'storm': heroCast('raise'); levitate(2.2, sp.col); rune(h.x, 58, h.z, 22, 0x8fd0ff, 7, { sky: true, spin: .4 }); castStorm(h.x, h.y, h.z); break; case 'blade': heroCast('shoot'); rune(gx, gy, gz, 2.2, sp.col, .8); castBlade(); break; case 'ice': heroCast('shoot'); rune(gx, gy, gz, 2.5, sp.col, 1.2); castIce(h.x, h.y, h.z); break;
@@ -895,7 +956,7 @@ function netUpdate(dt) { for (const r of REM.values()) { const s = r.s, k = 1 - 
 function sendCast(i, h) { if (!ROOM) return; ROOM.emit('cast', { i, h: [h.x, h.y, h.z].map(v => Math.round(v * 100) / 100), o: [CASTER.x, CASTER.y, CASTER.z].map(v => Math.round(v * 100) / 100), d: [CASTER.dir.x, CASTER.dir.y, CASTER.dir.z].map(v => Math.round(v * 1000) / 1000), pw: Math.round(CPOW * 100) / 100 }).catch(() => { }); }
 function remoteCast(d, peer) { if (!d || !Number.isInteger(d.i) || d.i < 0 || d.i >= SPELLS.length) return; const ok = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite); if (!ok(d.h) || !ok(d.o) || !ok(d.d)) return;
   const r = REM.get(peer); CASTER.x = d.o[0]; CASTER.y = d.o[1]; CASTER.z = d.o[2]; CASTER.dir.set(...d.d).normalize(); if (r) r.av.st.tip.getWorldPosition(CASTER.tip); else CASTER.tip.set(d.o[0], d.o[1] + 1.6, d.o[2]);
-  OWN = peer; CPOW = Number.isFinite(d.pw) ? clamp(d.pw, .7, 1.6) : 1; const [x, y, z] = d.h, sp = SPELLS[d.i], gy = heightAt(CASTER.x, CASTER.z) + .06, who = r ? r.s : CASTER; castSound(sp.id, CASTER.x, CASTER.z);
+  OWN = peer; CPOW = Number.isFinite(d.pw) ? clamp(d.pw, .3, 1.9) : 1; const [x, y, z] = d.h, sp = SPELLS[d.i], gy = heightAt(CASTER.x, CASTER.z) + .06, who = r ? r.s : CASTER; castSound(sp.id, CASTER.x, CASTER.z);
   switch (sp.id) { case 'meteor': castMeteor(x, y, z); break; case 'sing': rune(CASTER.x, gy, CASTER.z, 3.2, sp.col, 1.8, { follow: who }); pillar(sp.col, 1.4, who); castSing(x, y, z); break; case 'tornado': rune(x, y + .1, z, 6, sp.col, 1.3); castTornado(x, y, z); break;
     case 'storm': rune(CASTER.x, gy, CASTER.z, 3.2, sp.col, 2.6, { follow: who }); pillar(sp.col, 2.2, who); castStorm(x, y, z); break; case 'blade': castBlade(); break; case 'ice': castIce(x, y, z); break; case 'quake': castQuake(x, y, z); break;
     case 'arma': rune(CASTER.x, gy, CASTER.z, 3.2, sp.col, 4.9, { follow: who }); pillar(sp.col, 4.5, who); castArma(x, y, z); break; case 'time': castTime(); break; default: castNew(sp.id, x, y, z); } OWN = 'me'; CPOW = 1; }
@@ -946,7 +1007,7 @@ const SPAWNS = [[0, -2], [0, -94], [-46, -48], [46, -48], [-36, -10], [36, -86]]
 function spawnAt(k) { const s = SPAWNS[k % SPAWNS.length]; P.x = s[0] + rnd(-2, 2); P.z = s[1] + rnd(-2, 2); P.y = heightAt(P.x, P.z) + 1; P.vx = P.vz = P.vy = 0; P.yaw = Math.atan2(P.x - 0, P.z + 48); }
 const DUR = { race: 120, duel: 0, mugs: 90, king: 120 }, MODE = { race: 'Course à la casse', duel: 'Duel de sorciers', mugs: 'Chasse aux chopes', king: 'Roi du cercle' }, UNIT = { race: ' blocs', duel: ' K.-O.', mugs: ' chopes', king: ' s' };
 const KING = { x: 44, z: -14, r: 7 }; let kingRing = null;
-function startGame(k, id, dur) { if (G.k && !G.over) return; Object.assign(G, { k, id, t: 0, dur, cd: 0, intro: true, sc0: myBroken, kos: {}, over: false, res: null, mugs: 0, kingT: 0 }); P.hp = 100; P.dead = 0; P.inv = 0; menuEl.hidden = true; resEl.hidden = true; beaming = false;
+function startGame(k, id, dur) { if (G.k && !G.over) return; newTour(true); Object.assign(G, { k, id, t: 0, dur, cd: 0, intro: true, sc0: myBroken, kos: {}, over: false, res: null, mugs: 0, kingT: 0 }); P.hp = 100; P.dead = 0; P.inv = 0; menuEl.hidden = true; resEl.hidden = true; beaming = false;
   if (k === 'duel') { const ids = [myPeer(), ...[...REM.keys()]].sort(); spawnAt(Math.max(0, ids.indexOf(myPeer()))); }
   playIntro(() => { G.intro = false; G.cd = 3.2; if (k === 'duel') { const ids = [myPeer(), ...[...REM.keys()]].sort(); spawnAt(Math.max(0, ids.indexOf(myPeer()))); } if (k === 'king') { P.x = KING.x + rnd(-14, 14); P.z = KING.z + 18 + rnd(0, 6); P.y = heightAt(P.x, P.z); P.yaw = 0; } toast({ race: 'Course à la casse : 2 minutes', duel: 'Duel : 3 K.-O. pour gagner', mugs: 'Chasse aux chopes : 90 secondes, bois tout !', king: 'Roi du cercle : reste dans le cercle de pierres' }[k], 3); }); }
 function hurt(d, by) { if (G.k !== 'duel' || G.over || G.cd > 0 || P.dead > 0 || P.inv > 0 || d <= 0) return; P.hp -= d; if (by && by !== 'me') { P.lastBy = by; P.lastByT = 4; } hurtEl.style.opacity = Math.min(.8, d / 30 + .25);
@@ -975,7 +1036,7 @@ function gameTick(dt) { if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl
   hpEl.firstElementChild.style.width = Math.max(0, P.hp) + '%';
   boardT -= dt; if (boardT <= 0) { boardT = .4; boardEl.innerHTML = ''; for (const x of scores()) { const d = document.createElement('div'); d.textContent = `${x.n} · ${x.sc}`; if (x.me) d.className = 'me'; boardEl.appendChild(d); } } }
 let boardT = 0;
-function refreshBar() { spEls.forEach((el, i) => { const id = SPELLS[i].id, lk = !unlocked(id); el.classList.toggle('lock', lk); el.querySelector('em').textContent = lk ? COST[id] : ''; }); eEl.textContent = PROG.e; }
+function refreshBar() { spEls.forEach((el, i) => { const id = SPELLS[i].id, lv = !levelOK(id), lk = !unlocked(id); el.classList.toggle('lock', lk || lv); el.classList.toggle('lvl', lv); el.querySelector('em').textContent = lv ? 'niv.' + SPELL_LV[id] : lk ? COST[id] : ''; el.querySelector('span').textContent = spName(i); }); eEl.textContent = PROG.e; }
 let wantUnlock = null, wantT = 0;
 function tryUnlock(i) { const id = SPELLS[i].id, c = COST[id]; if (unlocked(id)) return true; if (wantUnlock === i && performance.now() - wantT < 3500) { if (PROG.e >= c) { PROG.e -= c; PROG.u.push(id); saveProg(); refreshBar(); toast(`${SPELLS[i].name} débloqué !`); smp(['n_arcane1', 'n_time1'], .7); wantUnlock = null; return true; } toast(`Il te faut ${c} éclats (tu en as ${PROG.e})`); return false; }
   wantUnlock = i; wantT = performance.now(); toast(PROG.e >= c ? `Touche encore pour débloquer ${SPELLS[i].name} (${c} éclats)` : `${SPELLS[i].name} : ${c} éclats (tu en as ${PROG.e})`, 3.2); return false; }
@@ -1012,7 +1073,7 @@ function mugMesh() { const g = new THREE.Group(); const b = new THREE.Mesh(new T
 const PICK = []; { const ring = new THREE.RingGeometry(.9, 1.1, 32); for (let k = 0; k < 9; k++) { const m = mugMesh(); m.scale.setScalar(4); const r = new THREE.Mesh(ring, addMat(0xffc040, .6)); r.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m, r); scene.add(g); PICK.push({ g, m, r, t: 0 }); placePick(PICK[k]); } }
 function placePick(p) { for (let n = 0; n < 50; n++) { const a = Math.random() * 6.28, d = (G && G.k === 'mugs' ? 6 + Math.random() * 40 : 18 + Math.random() * 80), x = Math.cos(a) * d, z = 20 + Math.sin(a) * d; if (Math.abs(x) > 120 || Math.abs(z) > 120 || FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r + 3) || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 3) continue; p.x = x; p.z = z; break; } p.t = 0; p.g.visible = true; }
 function pickTick(dt) { const tt = performance.now() / 1000; for (const p of PICK) { if (!p.g.visible) { p.t -= dt; if (p.t <= 0) placePick(p); continue; } const y = heightAt(p.x, p.z); p.g.position.set(p.x, y, p.z); p.m.position.y = 1 + Math.sin(tt * 2 + p.x) * .2; p.m.rotation.y = tt * 1.5; p.r.position.y = .1; p.r.scale.setScalar(1 + Math.sin(tt * 3) * .1);
-    if (!CINE.on && P.dead <= 0 && Math.hypot(P.x - p.x, P.z - p.z) < 1.6 && Math.abs(P.y - y) < 2.5) { p.g.visible = false; p.t = G.k === 'mugs' && !G.over ? 3 : 20; if (G.k === 'mugs' && !G.over && G.cd <= 0 && !G.intro) { G.mugs++; smp(['o_cl2', 'o_cl3'], .5); } P.dk = Math.min(1, P.dk + .22); if (me) me.chug = 1.2; SFX.gulp(); setTimeout(() => SFX.burp(), 1100); toast(P.dk > .85 ? 'Complètement bourré : sorts énormes, visée en vrac' : 'Glou glou… sorts plus puissants', 1.8); } } }
+    if (!CINE.on && P.dead <= 0 && Math.hypot(P.x - p.x, P.z - p.z) < 1.6 && Math.abs(P.y - y) < 2.5) { p.g.visible = false; p.t = G.k === 'mugs' && !G.over ? 3 : 12; drinkTour(); if (G.k === 'mugs' && !G.over && G.cd <= 0 && !G.intro) { G.mugs++; smp(['o_cl2', 'o_cl3'], .5); } P.dk = Math.min(1, P.dk + .22); if (me) me.chug = 1.2; SFX.gulp(); setTimeout(() => SFX.burp(), 1100); toast(P.dk > .85 ? 'Complètement bourré : sorts énormes, visée en vrac' : 'Glou glou… sorts plus puissants', 1.8); } } }
 function drunkTick(dt) { if (CINE.on) return; P.dk = Math.max(.3, P.dk - dt * .006); P.hic = Math.max(0, P.hic - dt); P.hicT -= dt * (.6 + P.dk); if (P.hicT <= 0) { P.hicT = rnd(6, 12); P.hic = .45; SFX.hic(); if (P.ground) P.vy = 2.5 + P.dk * 2; if (me && me.B && me.B.head) { const hp = me.B.head.getWorldPosition(new V3()); for (let k = 0; k < 4; k++) FXP.spawn(hp.x, hp.y + .2, hp.z, rnd(-.3, .3), rnd(.5, 1), rnd(-.3, .3), 1.2, .15, .25, [.9, 1, 1], [.7, .9, 1], .8, .5, -.4); } }
   const t = performance.now() / 1000; P.yaw += Math.sin(t * .43) * .1 * P.dk * dt; P.pitch = clamp(P.pitch + Math.sin(t * .61 + 1) * .05 * P.dk * dt, -1.2, 1.1); drkEl.firstElementChild.style.width = (P.dk * 100) + '%'; }
 // ---- visée par inclinaison du téléphone
@@ -1028,9 +1089,9 @@ const bar = document.getElementById('bar'), nameEl = document.getElementById('na
 bar.innerHTML = `<div class="sp mixb" id="mixB" style="--c:#c88bff"><svg viewBox="0 0 30 30"><path d="M11 2h8M12 2v9L4 25a2.5 2.5 0 002 4h18a2.5 2.5 0 002-4l-8-14V2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20h14l3 6H5z" fill="#fff"/></svg><i>M</i><em></em><span>Mélange</span></div>` + SPELLS.map((s, i) => `<div class="sp" data-i="${i}" style="--c:${hex(s.col)}"><div class="cd"></div><svg viewBox="0 0 30 30">${s.ic}</svg><i>${(i + 1) % 10}</i><em></em><span>${s.name}</span></div>`).join('');
 const spEls = [...bar.querySelectorAll('.sp[data-i]')]; const mixB = document.getElementById('mixB'); const eEl = document.getElementById('ec'), menuEl = document.getElementById('menu'), resEl = document.getElementById('res'), timerEl = document.getElementById('timer'), boardEl = document.getElementById('board'), hpEl = document.getElementById('hpbar'), hurtEl = document.getElementById('hurt'), drkEl = document.querySelector('#drk span');
 let nameT = 0;
-function select(i) { i = (i + SPELLS.length) % SPELLS.length; if (!unlocked(SPELLS[i].id) && !tryUnlock(i)) return; cur = i; castBtn.innerHTML = `<svg viewBox="0 0 30 30">${SPELLS[i].ic}</svg>`; spEls.forEach((e, j) => e.classList.toggle('on', j === cur)); const col = hex(SPELLS[cur].col); document.documentElement.style.setProperty('--c', col); nameEl.textContent = SPELLS[cur].name; nameEl.style.setProperty('--c', col); nameEl.style.opacity = 1; nameT = 1.2; tipMat.color.setHex(SPELLS[cur].col); tipGlow.material.color.setHex(SPELLS[cur].col); marker.material.color.setHex(SPELLS[cur].col); if (beaming) doCast(false); if (MIX.on) mixUI(); }
+function select(i) { i = (i + SPELLS.length) % SPELLS.length; if (!levelOK(SPELLS[i].id)) { toast(`${SPELLS[i].name} : niveau ${SPELL_LV[SPELLS[i].id]} requis, bois des chopes 🍺`, 1.8); return; } if (!unlocked(SPELLS[i].id) && !tryUnlock(i)) return; cur = i; castBtn.innerHTML = `<svg viewBox="0 0 30 30">${SPELLS[i].ic}</svg>`; spEls.forEach((e, j) => e.classList.toggle('on', j === cur)); const col = hex(SPELLS[cur].col); document.documentElement.style.setProperty('--c', col); nameEl.textContent = spName(cur); nameEl.style.setProperty('--c', col); nameEl.style.opacity = 1; nameT = 1.2; tipMat.color.setHex(SPELLS[cur].col); tipGlow.material.color.setHex(SPELLS[cur].col); marker.material.color.setHex(SPELLS[cur].col); if (beaming) doCast(false); if (MIX.on) mixUI(); }
 bar.addEventListener('pointerdown', e => { const s = e.target.closest('.sp'); if (!s) return; e.stopPropagation(); if (s === mixB) { toggleMix(); return; } const i = +s.dataset.i; if (MIX.on) { if (!unlocked(SPELLS[i].id)) { select(i); return; } if (mixPick(i)) { if (i !== cur && MIX.b < 0) select(i); mixUI(); } return; } select(i); });
-select(0); refreshBar();
+select(0); refreshBar(); tourUI();
 document.getElementById('rBtn').onclick = e => { e.stopPropagation(); const k = cur; cur = 9; cdLeft[9] = 0; doCast(true); cur = k; };
 function openMenu() { if (document.pointerLockElement) document.exitPointerLock(); menuEl.hidden = false; refreshMenu(); }
 setInterval(() => document.body.classList.toggle('ui', !menuEl.hidden || !resEl.hidden), 150); document.body.classList.add('pre');
@@ -1059,7 +1120,7 @@ function refreshMenu() { const n = REM.size; document.getElementById('mRoomName'
 document.getElementById('pBtn').onclick = e => { e.stopPropagation(); openMenu(); };
 document.getElementById('rmGo').onclick = e => { e.stopPropagation(); const v = document.getElementById('rm2').value.trim(); if (!v) return; try { localStorage.setItem('ab-room', v.slice(0, 24)); } catch (er) { } location.reload(); };
 if (SITE) document.body.classList.add('site');
-document.getElementById('mClose').onclick = e => { e.stopPropagation(); menuEl.hidden = true; }; document.getElementById('mFree').onclick = e => { e.stopPropagation(); menuEl.hidden = true; }; document.getElementById('mFix').onclick = e => { e.stopPropagation(); menuEl.hidden = true; document.getElementById('rBtn').click(); }; document.getElementById('rClose').onclick = e => { e.stopPropagation(); resEl.hidden = true; };
+document.getElementById('mClose').onclick = e => { e.stopPropagation(); menuEl.hidden = true; }; document.getElementById('mFree').onclick = e => { e.stopPropagation(); menuEl.hidden = true; }; document.getElementById('mTour').onclick = e => { e.stopPropagation(); menuEl.hidden = true; document.getElementById('rBtn').click(); newTour(); }; document.getElementById('mFix').onclick = e => { e.stopPropagation(); menuEl.hidden = true; document.getElementById('rBtn').click(); }; document.getElementById('rClose').onclick = e => { e.stopPropagation(); resEl.hidden = true; };
 menuEl.querySelectorAll('.mt[data-k]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.k; if (k === 'duel' && !REM.size) { document.getElementById('mInfo').textContent = 'Le duel se joue à 2 au moins : invite un pote dans ta salle.'; return; } const id = Math.random().toString(36).slice(2, 10); if (ROOM) ROOM.emit('game', { k, id }).catch(() => { }); startGame(k, id, DUR[k]); });
 document.getElementById('tBtn').onclick = e => { e.stopPropagation(); toggleTilt(); }; document.getElementById('skip').onclick = e => { e.stopPropagation(); if (CINE.on) { CINE.t = Math.max(CINE.t, 12.39); } };
 const mBtn = document.getElementById('mBtn'); const mLabel = () => mBtn.querySelector('span').textContent = MUS.on ? 'Musique activée' : 'Musique coupée'; mLabel(); mBtn.onclick = e => { e.stopPropagation(); MUS.on = !MUS.on; try { localStorage.setItem('ab-mus', MUS.on ? '1' : '0'); } catch (er) { } mLabel(); music(MUS.cur); };
@@ -1104,7 +1165,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 // ---------------- loop
 const clock = new THREE.Clock(); let acc = 0, bTick = 0, ready = false; document.getElementById('load').textContent = 'Arrivée du mage…'; loadHero().then(() => { if (!SITE) initNet(); ready = true; document.getElementById('load').textContent = `${NS} blocs destructibles prêts`; });
 function blockedAt(x, y, z) { for (const [ox, oz] of [[.3, .3], [-.3, .3], [.3, -.3], [-.3, -.3]]) for (const oy of [.55, 1.05, 1.6]) if (GRID.has(keyc(cell(x + ox), cell(y + oy), cell(z + oz)))) return true; return false; }
-function groundAt(x, y, z) { let g = heightAt(x, z); for (let cy = cell(y + .55); cy > cell(y) - 8; cy--) { const i = GRID.get(keyc(cell(x), cy, cell(z))); if (i !== undefined) { g = Math.max(g, PY[i] + S / 2); break; } } return g; }
+function groundAt(x, y, z) { let g = heightAt(x, z); for (let cy = cell(y + .55); cy > cell(y) - 16; cy--) { const i = GRID.get(keyc(cell(x), cy, cell(z))); if (i !== undefined) { g = Math.max(g, PY[i] + SZ[i] / 2); break; } } return g; }
 function updatePlayer(dt) { let fx = 0, fz = 0; if (keys.KeyW || keys.KeyZ || keys.ArrowUp) fz += 1; if (keys.KeyS || keys.ArrowDown) fz -= 1; if (keys.KeyA || keys.KeyQ || keys.ArrowLeft) fx -= 1; if (keys.KeyD || keys.ArrowRight) fx += 1;
   const jx = MOBILE ? 0 : joy.dx, jm = Math.hypot(jx, joy.dy); fx += jx; fz -= joy.dy; const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   const run = keys.ShiftLeft || keys.ShiftRight || jm > .95; const sp = l < .01 || P.dead > 0 ? 0 : run ? 14 : (jm > 0 && jm < .55) ? 3.2 : 7.5; const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
@@ -1131,11 +1192,11 @@ function frame() { requestAnimationFrame(frame); const rdt = Math.min(clock.getD
   for (let k = EFX.length - 1; k >= 0; k--) { OWN = EFX[k].own ?? 'me'; if (!EFX[k].u(dt)) EFX.splice(k, 1); } OWN = 'me'; if (TIME && !TIME.u(rdt)) TIME = null; beamUpdate(dt); drawBolts(dt);
   structT -= rdt; if (structT <= 0) { structT = .09; checkStructs(); OWN = 'me'; } gameTick(rdt);
   for (let k = burning.length - 1; k >= 0; k--) { const i = burning[k]; BURN[i] -= dt; const st = ST[i]; if (st === 3 || st === 4) { BURN[i] = 0; burning.splice(k, 1); continue; }
-    if (BURN[i] <= 0) { burning.splice(k, 1); setCol(i, COL0[i * 3] * .18 + .03, COL0[i * 3 + 1] * .16 + .025, COL0[i * 3 + 2] * .14 + .02); if (st === 0 && Math.random() < .7) push(i, rnd(-.5, .5), 0, rnd(-.5, .5)); if (Math.random() < .3) smolder(PX[i], PY[i], PZ[i], rnd(6, 12), .5); continue; }
+    if (BURN[i] <= 0) { burning.splice(k, 1); setCol(i, COL0[i * 3] * .18 + .03, COL0[i * 3 + 1] * .16 + .025, COL0[i * 3 + 2] * .14 + .02); if (st === 0 && Math.random() < .7) push(i, rnd(-.5, .5), 0, rnd(-.5, .5), true); if (Math.random() < .3) smolder(PX[i], PY[i], PZ[i], rnd(6, 12), .5); continue; }
     if (Math.random() < .45 * PQ()) FXP.spawn(PX[i] + rnd(-.3, .3), PY[i] + .2, PZ[i] + rnd(-.3, .3), rnd(-.4, .4), rnd(1.5, 3), rnd(-.4, .4), rnd(.45, .8), rnd(.7, 1.2), .25, [1, .85, .5], [.7, .15, .02], 1, .4, -1, -1, 1);
     if (Math.random() < .06 * PQ()) SMK.spawn(PX[i], PY[i] + .8, PZ[i], 0, 2, 0, rnd(3, 5), 1, 4, [.18, .17, .16], [.5, .49, .48], .45, .3);
     if (Math.random() < .04) { const f = BURN[i] / 8; setCol(i, COL0[i * 3] * f + .05, COL0[i * 3 + 1] * f + .04, COL0[i * 3 + 2] * f + .035); }
-    if (st === 0 && Math.random() < dt * .9) { const n = (Math.random() * 6) | 0, j = GRID.get(keyc(CX[i] + (n === 0) - (n === 1), CY[i] + (n === 2) - (n === 3) + (Math.random() < .5 ? 1 : 0), CZ[i] + (n === 4) - (n === 5))); if (j !== undefined) burn(j); } }
+    if (st === 0 && Math.random() < dt * .9) { const n = (Math.random() * 6) | 0, j = GRID.get(keyc(CX[i] + ((n === 0) - (n === 1)) * MM[i], CY[i] + ((n === 2) - (n === 3) + (Math.random() < .5 ? 1 : 0)) * MM[i], CZ[i] + ((n === 4) - (n === 5)) * MM[i])); if (j !== undefined) burn(j); } }
   for (let k = HOTS.length - 1; k >= 0; k--) { HOTS[k].t += dt; if (HOTS[k].t > HOTS[k].life) HOTS.splice(k, 1); } smolderTick(dt); debrisFx(rdt); FXP.update(dt); SMK.update(dt);
   // budget & safety
   bTick -= rdt; if (bTick <= 0) { bTick = .3; const max = CFG().maxDyn; for (let k = dyn.length - 1; k >= 0; k--) { const i = dyn[k], t = BODY[i].translation(); const gh = heightAt(t.x, t.z); if (t.y < gh - 2.5) { BODY[i].setTranslation({ x: t.x, y: gh + 1, z: t.z }, true); BODY[i].setLinvel({ x: 0, y: 0, z: 0 }, true); } }
@@ -1161,7 +1222,7 @@ function frame() { requestAnimationFrame(frame); const rdt = Math.min(clock.getD
     const hu = heatPass.uniforms; hu.time.value = performance.now() / 1000; hu.asp.value = camera.aspect; for (let k = 0; k < 4; k++) hu.hot.value[k].w = 0; let hk = 0; for (let k = HOTS.length - 1; k >= 0 && hk < 4; k--) { const h = HOTS[k]; _v.set(h.x, h.y, h.z).project(camera); if (_v.z > 1 || Math.abs(_v.x) > 1.3 || Math.abs(_v.y) > 1.3) continue; const dd = camera.position.distanceTo(_v2.set(h.x, h.y, h.z)); hu.hot.value[hk++].set(_v.x * .5 + .5, _v.y * .5 + .5, clamp(14 / dd, .04, .45) * h.s, (1 - h.t / h.life) * Math.min(1, 25 / dd)); }
     composer.render(); } else { SOFT.uSoft.value = 0; renderer.render(scene, camera); } }
 frame();
-window.__fracas = { CINE, playIntro, TAV, PICK, PROG, G, startGame, hurt, endGame, FXP, SMK, HOTS, castTornado, explosion, smolder, strike, get me() { return me; }, REM, remoteCast, upsertRemote, camera, get dyn() { return dyn.length; }, NS, P, select, doCast, aim, get destroyed() { return destroyed; }, heightAt, BODY, ST, EFX, castMeteor };
+window.__fracas = { P, heightAt, blast, NS: () => NS, drinkTour, TOUR, CINE, playIntro, TAV, PICK, PROG, G, startGame, hurt, endGame, FXP, SMK, HOTS, castTornado, explosion, smolder, strike, get me() { return me; }, REM, remoteCast, upsertRemote, camera, get dyn() { return dyn.length; }, NS, P, select, doCast, aim, get destroyed() { return destroyed; }, heightAt, BODY, ST, EFX, castMeteor };
 }
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
