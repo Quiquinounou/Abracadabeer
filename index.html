@@ -175,6 +175,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 {
 const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 if (MOBILE) document.body.classList.add('mobile');
@@ -195,10 +196,10 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => x < a ? a : x > 
 // ---------------- renderer / scene
 // style « Zelda » : lumière en aplats doux + liseré lumineux sur les bords, appliqué à tous les matériaux standard
 { const C = THREE.ShaderChunk; const a = 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );';
-  if (C.lights_physical_pars_fragment.includes(a)) C.lights_physical_pars_fragment = C.lights_physical_pars_fragment.replace(a, 'float nl0 = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( -.02, .1, nl0 ) * .72 + smoothstep( .38, .5, nl0 ) * .28;');
-  { const sp = C.lights_physical_pars_fragment; const r = sp.replace(/reflectedLight\.directSpecular \+= irradiance \* BRDF_GGX/g, 'reflectedLight.directSpecular += .08 * irradiance * BRDF_GGX'); C.lights_physical_pars_fragment = r; }
-  const b = '#include <lights_fragment_end>'; C.meshphysical_frag = C.meshphysical_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3.2 ); reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1., .97, .88 ) * smoothstep( .45, .9, rimF ) * .16;');
-  C.meshlambert_frag = C.meshlambert_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3. ); reflectedLight.directDiffuse += diffuseColor.rgb * smoothstep( .5, .9, rimF ) * .1;'); }
+  if (C.lights_physical_pars_fragment.includes(a)) C.lights_physical_pars_fragment = C.lights_physical_pars_fragment.replace(a, 'float nl0 = dot( geometryNormal, directLight.direction ); float dotNL = saturate( ( nl0 + .12 ) / 1.12 );');
+  { const sp = C.lights_physical_pars_fragment; const r = sp.replace(/reflectedLight\.directSpecular \+= irradiance \* BRDF_GGX/g, 'reflectedLight.directSpecular += .08 * directLight.color * saturate( nl0 ) * BRDF_GGX'); C.lights_physical_pars_fragment = r; }
+  const b = '#include <lights_fragment_end>'; C.meshphysical_frag = C.meshphysical_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3.2 ); ');
+  C.meshlambert_frag = C.meshlambert_frag.replace(b, b + '\n\tfloat rimF = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 3. ); '); }
 const renderer = new THREE.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance' });
 renderer.setPixelRatio(CFG().dpr); renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -490,6 +491,23 @@ const GRID = new Map(); const dyn = [];
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 const blockMat = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); for (let k = 0; k < 140; k++) { const v = 215 + Math.random() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * 64, Math.random() * 64, 3 + Math.random() * 6, 3 + Math.random() * 6); }
   const e = g.createLinearGradient(0, 0, 64, 0); g.strokeStyle = 'rgba(60,50,40,.55)'; g.lineWidth = 5; g.strokeRect(0, 0, 64, 64); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.strokeRect(4, 4, 56, 56); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })() });
+// matières dessinées : moellons de pierre aux joints sombres, planches à fil de bois, tuiles, crépi — formes légèrement irrégulières
+blockMat.map = null; blockMat.roughness = .92;
+const hash1 = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+blockMat.onBeforeCompile = sh => {
+  sh.vertexShader = 'attribute float aK; varying vec3 vLP; varying vec3 vLN; varying float vK; varying float vSd;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vK = floor(aK + .001); vSd = fract(aK); vLP = position; vLN = normal; vec3 cs = sign(position); float h = fract(sin(dot(cs + vSd * 17.3, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    if (vK < .5) transformed *= 1. + (h - .5) * .14; else if (vK > 2.5 && vK < 3.5) transformed.y += position.z * .22 * step(.0, position.y) * (vSd > .5 ? 1. : -1.); else if (vK > .5 && vK < 1.5) transformed *= 1. + (h - .5) * .05;`);
+  sh.fragmentShader = 'varying vec3 vLP; varying vec3 vLN; varying float vK; varying float vSd;\nfloat h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    vec3 an = abs(vLN); vec2 uv = an.x > .5 ? vLP.zy : an.y > .5 ? vLP.xz : vLP.xy; vec2 au = abs(uv); float ed = max(au.x, au.y); float k = 1.;
+    float n1 = vn(uv * 7. + vSd * 40.), n2 = vn(uv * 19. + vSd * 13.);
+    if (vK < .5) { k = .86 + n1 * .22 + n2 * .08 + (vSd - .5) * .22; k *= mix(1., .42, smoothstep(.40, .5, ed)); k *= 1. - smoothstep(.2, .5, ed) * .12; }
+    else if (vK < 1.5) { float ax = vSd > .5 ? uv.x : uv.y; float g = sin((ax + n1 * .08) * 55. + vSd * 20.) * .5 + .5; k = .82 + g * .1 + n2 * .1; k *= mix(1., .55, smoothstep(.43, .5, ed)); }
+    else if (vK < 2.5) { k = .72 + n1 * .45 + n2 * .2; k *= mix(1., .7, smoothstep(.35, .5, ed)); }
+    else if (vK < 3.5) { float row = fract(uv.y * 2. + .5); k = .8 + n1 * .14 + (vSd - .5) * .2; k *= mix(.62, 1.05, smoothstep(0., .75, row)); k *= mix(1., .55, smoothstep(.44, .5, au.x)); }
+    else if (vK < 4.5) { k = .9 + n1 * .1 + n2 * .1; k *= mix(1., .82, smoothstep(.42, .5, ed)); }
+    else { k = .9 + n1 * .12; k *= mix(1., .7, smoothstep(.4, .5, ed)); }
+    diffuseColor.rgb *= k;`); };
 const blocks = new THREE.InstancedMesh(boxGeo, blockMat, N); blocks.castShadow = true; blocks.receiveShadow = true; blocks.frustumCulled = false;
 const _c = new THREE.Color();
 for (let i = 0; i < NS; i++) { const b = BL[i]; MM[i] = b.m; SZ[i] = b.m * S; PX[i] = (b.cx + b.m / 2) * S; PY[i] = (b.cy + b.m / 2) * S; PZ[i] = (b.cz + b.m / 2) * S; KD[i] = b.k; SI[i] = b.s; GRD[i] = b.gr; CX[i] = b.cx; CY[i] = b.cy; CZ[i] = b.cz; COL0[i * 3] = b.r; COL0[i * 3 + 1] = b.g; COL0[i * 3 + 2] = b.b; STRUCTS[b.s].blocks.push(i); }
@@ -497,12 +515,13 @@ for (let i = NS; i < N; i++) { ST[i] = 4; KD[i] = KIND.earth; SI[i] = -1; }
 // résistance : force d'impulsion minimale pour arracher un bloc intact (bois 0, pierre 14, château/tour/menhirs 30)
 const RESI = new Float32Array(N); for (let i = 0; i < NS; i++) { const k = KD[i]; RESI[i] = k === KIND.stone ? (STRUCTS[SI[i]].hard ? 30 : 14) : k === KIND.crystal ? 10 : k === KIND.plaster ? 8 : k === KIND.wood ? 7 : k === KIND.roof ? 6 : 0; }
 const OX = PX.slice(), OY = PY.slice(), OZ = PZ.slice();
-const MOVE_CAP = MOBILE ? 2400 : 5200; const movers = new THREE.InstancedMesh(boxGeo, blockMat, MOVE_CAP); movers.castShadow = movers.receiveShadow = true; movers.frustumCulled = false; movers.count = 0; movers.instanceMatrix.setUsage(THREE.DynamicDrawUsage); movers.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(movers);
+const AKB = new Float32Array(N); for (let i = 0; i < N; i++) AKB[i] = KD[i] + hash1(i) * .99; const akB = new THREE.InstancedBufferAttribute(AKB, 1); boxGeo.setAttribute('aK', akB);
+const boxGeo2 = boxGeo.clone(); const MOVE_CAP = MOBILE ? 2400 : 5200; const AKM = new Float32Array(MOVE_CAP); const akM = new THREE.InstancedBufferAttribute(AKM, 1); akM.setUsage(THREE.DynamicDrawUsage); boxGeo2.setAttribute('aK', akM); const movers = new THREE.InstancedMesh(boxGeo2, blockMat, MOVE_CAP); movers.castShadow = movers.receiveShadow = true; movers.frustumCulled = false; movers.count = 0; movers.instanceMatrix.setUsage(THREE.DynamicDrawUsage); movers.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(movers);
 const CC = new Float32Array(N * 3); let sMin = 1e9, sMax = -1, cMin = 1e9, cMax = -1, mCol = false;
 function setM(i) { _q.set(QX[i], QY[i], QZ[i], QW[i]); if (ST[i] === 1) { const p = DYNP[i]; if (p < 0 || p >= MOVE_CAP) return; const sc = SZ[i] * (i < NS ? .965 : 1); _m.compose(_v.set(PX[i], PY[i], PZ[i]), _q, _s.set(sc, sc, sc)); movers.setMatrixAt(p, _m); return; }
   const sc = ST[i] === 4 ? 0 : SZ[i] * (i < NS ? .965 : 1); _m.compose(_v.set(PX[i], PY[i], PZ[i]), _q, _s.set(sc, sc, sc)); blocks.setMatrixAt(i, _m); if (i < sMin) sMin = i; if (i > sMax) sMax = i; }
 function hideStatic(i) { _m.makeScale(0, 0, 0); blocks.setMatrixAt(i, _m); if (i < sMin) sMin = i; if (i > sMax) sMax = i; }
-function slotCol(i) { const p = DYNP[i]; if (p >= 0 && p < MOVE_CAP) { _c.setRGB(CC[i * 3], CC[i * 3 + 1], CC[i * 3 + 2]); movers.setColorAt(p, _c); mCol = true; } }
+function slotCol(i) { const p = DYNP[i]; if (p >= 0 && p < MOVE_CAP) { AKM[p] = KD[i] + hash1(i) * .99; akM.needsUpdate = true; _c.setRGB(CC[i * 3], CC[i * 3 + 1], CC[i * 3 + 2]); movers.setColorAt(p, _c); mCol = true; } }
 function setCol(i, r, g, b) { CC[i * 3] = r; CC[i * 3 + 1] = g; CC[i * 3 + 2] = b; _c.setRGB(r, g, b); blocks.setColorAt(i, _c); if (i < cMin) cMin = i; if (i > cMax) cMax = i; if (ST[i] === 1) slotCol(i); }
 for (let i = 0; i < N; i++) { setM(i); setCol(i, COL0[i * 3] || .4, COL0[i * 3 + 1] || .3, COL0[i * 3 + 2] || .2); }
 scene.add(blocks);
@@ -549,7 +568,7 @@ function chip(i) { const now = performance.now(); if (now - shT > 100) { shT = n
 function shatter(i, vx, vy, vz) { if (MM[i] < 2 || vx * vx + vy * vy + vz * vz < 60) return; const now = performance.now(); if (now - shT > 100) { shT = now; shN = 0; } if (shN >= (MOBILE ? 14 : 30)) return; const n = 2 + (Math.random() * 3 | 0); shN += n;
   for (let k = 0; k < n; k++) { const q = rnd(.75, 1.1); rubble(PX[i] + rnd(-.2, .2), PY[i] + rnd(-.2, .2), PZ[i] + rnd(-.2, .2), vx * rnd(.6, 1.3) + rnd(-3, 3), vy * rnd(.6, 1.2) + rnd(0, 3), vz * rnd(.6, 1.3) + rnd(-3, 3), rnd(.1, .17), Math.min(1, COL0[i * 3] * q), Math.min(1, COL0[i * 3 + 1] * q), Math.min(1, COL0[i * 3 + 2] * q), KD[i]); } }
 function rubble(x, y, z, vx, vy, vz, size, r, g, b, kind = KIND.earth) { const i = rubNext; rubNext = rubNext + 1 >= N ? NS : rubNext + 1; if (ST[i] === 1) dropDyn(i); else if (ST[i] === 2) { if (COLL[i]) world.removeCollider(COLL[i], true); COLL[i] = null; } else if (ST[i] === 3) return;
-  PX[i] = x; PY[i] = y; PZ[i] = z; _q.setFromEuler(new THREE.Euler(rnd(0, 6), rnd(0, 6), rnd(0, 6))); QX[i] = _q.x; QY[i] = _q.y; QZ[i] = _q.z; QW[i] = _q.w; SZ[i] = size; KD[i] = kind; COL0[i * 3] = r; COL0[i * 3 + 1] = g; COL0[i * 3 + 2] = b; setCol(i, r, g, b); ICED[i] = 0; BURN[i] = 0; makeDyn(i, vx, vy, vz); }
+  PX[i] = x; PY[i] = y; PZ[i] = z; _q.setFromEuler(new THREE.Euler(rnd(0, 6), rnd(0, 6), rnd(0, 6))); QX[i] = _q.x; QY[i] = _q.y; QZ[i] = _q.z; QW[i] = _q.w; SZ[i] = size; KD[i] = kind; AKB[i] = kind + hash1(i) * .99; akB.needsUpdate = true; COL0[i * 3] = r; COL0[i * 3 + 1] = g; COL0[i * 3 + 2] = b; setCol(i, r, g, b); ICED[i] = 0; BURN[i] = 0; makeDyn(i, vx, vy, vz); }
 function burn(i) { if (BURNS[KD[i]] && BURN[i] <= 0 && !ICED[i] && burning.length < (MOBILE ? 90 : 170)) { BURN[i] = rnd(4, 8); burning.push(i); } }
 const burning = [];
 function ice(i) { if (!ICED[i]) { ICED[i] = 1; setCol(i, .72, .9, 1); BURN[i] = 0; } }
@@ -611,7 +630,7 @@ class PSys { constructor(max, additive) { this.max = max; this.add = additive; c
     this.u = Object.assign({ uScale: { value: 400 }, tPuff: { value: puffTex } }, SOFT);
     const soft = '#include <packing>\nuniform sampler2D tPuff,tDepth;uniform vec2 uRes;uniform float uNear,uFar,uSoft;varying vec3 vC;varying float vA,vR,vK,vZ;float soft(float k){if(uSoft<.5)return 1.;float d=texture2D(tDepth,gl_FragCoord.xy/uRes).x;float sz=-perspectiveDepthToViewZ(d,uNear,uFar);return clamp((sz-vZ)/k,0.,1.);}vec2 rp(){vec2 pc=gl_PointCoord-.5;float c=cos(vR),s=sin(vR);return vec2(c*pc.x-s*pc.y,s*pc.x+c*pc.y)+.5;}';
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-      vertexShader: 'attribute float size,alpha,rot,kind;attribute vec3 color;varying vec3 vC;varying float vA,vR,vK,vZ;uniform float uScale;void main(){vC=color;vA=alpha;vR=rot;vK=kind;vec4 mv=modelViewMatrix*vec4(position,1.);vZ=-mv.z;gl_PointSize=min(size*uScale/-mv.z,700.);gl_Position=projectionMatrix*mv;}',
+      vertexShader: 'attribute float size,alpha,rot,kind;attribute vec3 color;varying vec3 vC;varying float vA,vR,vK,vZ;uniform float uScale;void main(){vC=color;vR=rot;vK=kind;vec4 mv=modelViewMatrix*vec4(position,1.);vZ=-mv.z;float ps=size*uScale/-mv.z;vA=alpha*smoothstep(1.,4.,ps);gl_PointSize=clamp(ps,2.,700.);gl_Position=projectionMatrix*mv;}',
       fragmentShader: soft + (additive ? 'void main(){float d=length(gl_PointCoord-.5)*2.;float a=vK<.5?pow(max(1.-d,0.),1.6):texture2D(tPuff,rp()).a*.95;a*=vA*soft(vK<.5?.4:1.2);if(a<.003)discard;gl_FragColor=vec4(vC*a,a);}'
         : 'void main(){float den=texture2D(tPuff,rp()).a;float sh=mix(.6,1.15,1.-gl_PointCoord.y);float a=min(1.,den*2.)*vA*soft(2.);if(a<.004)discard;gl_FragColor=vec4(vC*sh,a);}') });
     this.pts = new THREE.Points(g, this.mat); this.pts.frustumCulled = false; this.pts.renderOrder = additive ? 3 : 2; this.next = 0; scene.add(this.pts); }
@@ -1461,7 +1480,7 @@ document.getElementById('start').addEventListener('click', () => { if (!ready) r
 // ---------------- post / quality
 let composer, bloom, heatPass, depthRT = null; const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false });
 function applyQ() { const c = CFG(); blocks.castShadow = !!QUAL; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setPixelRatio(c.dpr); renderer.setSize(innerWidth, innerHeight); sun.shadow.mapSize.set(c.shadow, c.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); if (QUAL && !MOBILE) { try { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.blendIntensity = .85; ao.updateGtaoMaterial({ radius: .7, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 }); composer.addPass(ao); } catch (e) { console.warn('ao', e); } }
   heatPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, hot: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, asp: { value: 1 }, time: { value: 0 } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform sampler2D tDiffuse;uniform vec4 hot[4];uniform float asp,time;varying vec2 vUv;void main(){vec2 o=vec2(0.);for(int i=0;i<4;i++){vec4 h=hot[i];if(h.w<=0.)continue;vec2 d=vUv-h.xy;d.x*=asp;float f=h.w*smoothstep(h.z,0.,length(d));o+=f*vec2(sin(vUv.y*90.+time*13.),cos(vUv.x*75.-time*11.))*.006;}gl_FragColor=texture2D(tDiffuse,vUv+o);}' }); composer.addPass(heatPass);
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1533,7 +1552,7 @@ function frame() { requestAnimationFrame(frame); const rdt = Math.min(clock.getD
     const hu = heatPass.uniforms; hu.time.value = performance.now() / 1000; hu.asp.value = camera.aspect; for (let k = 0; k < 4; k++) hu.hot.value[k].w = 0; let hk = 0; for (let k = HOTS.length - 1; k >= 0 && hk < 4; k--) { const h = HOTS[k]; _v.set(h.x, h.y, h.z).project(camera); if (_v.z > 1 || Math.abs(_v.x) > 1.3 || Math.abs(_v.y) > 1.3) continue; const dd = camera.position.distanceTo(_v2.set(h.x, h.y, h.z)); hu.hot.value[hk++].set(_v.x * .5 + .5, _v.y * .5 + .5, clamp(14 / dd, .04, .45) * h.s, (1 - h.t / h.life) * Math.min(1, 25 / dd)); }
     composer.render(); } else { SOFT.uSoft.value = 0; renderer.render(scene, camera); } }
 frame();
-window.__fracas = { igniteGround, frostArea, regrow, cleaveCut, FIREL, ICES, freezeLake, cam: () => camera, V3, getMe: () => me, FLY, flap, G, DAY, TSTAT, endTour, WANT: () => WANT, ANIMS, DF, P, heightAt, blast, NS: () => NS, drinkTour, TOUR, CINE, playIntro, TAV, PICK, PROG, G, startGame, hurt, endGame, FXP, SMK, HOTS, castTornado, explosion, smolder, strike, get me() { return me; }, REM, remoteCast, upsertRemote, camera, get dyn() { return dyn.length; }, NS, P, select, doCast, aim, get destroyed() { return destroyed; }, heightAt, BODY, ST, EFX, castMeteor };
+window.__fracas = { sun, hemi, FXP, SMK, scene, THREE, igniteGround, frostArea, regrow, cleaveCut, FIREL, ICES, freezeLake, cam: () => camera, V3, getMe: () => me, FLY, flap, G, DAY, TSTAT, endTour, WANT: () => WANT, ANIMS, DF, P, heightAt, blast, NS: () => NS, drinkTour, TOUR, CINE, playIntro, TAV, PICK, PROG, G, startGame, hurt, endGame, FXP, SMK, HOTS, castTornado, explosion, smolder, strike, get me() { return me; }, REM, remoteCast, upsertRemote, camera, get dyn() { return dyn.length; }, NS, P, select, doCast, aim, get destroyed() { return destroyed; }, heightAt, BODY, ST, EFX, castMeteor };
 }
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
